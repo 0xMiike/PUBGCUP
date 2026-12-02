@@ -8,8 +8,6 @@ import { playerName } from "~/lib/format";
 import { PHASE_ACTIONS } from "~/lib/phases";
 import { requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
-import { teamSizeLabel } from "~/lib/skill";
-import { suggestedTeamSize } from "~/lib/tournament";
 import { cn } from "~/lib/utils";
 import styles from "./home.module.scss";
 
@@ -40,19 +38,9 @@ export async function loader({ request }: Route.LoaderArgs) {
         winner = top ? playerName(roster.byId.get(top.entityId)) : null;
       }
 
-      // Before the draft, show the size the roster will actually draft into
-      // rather than the admin's creation-time guess — otherwise a lobby that
-      // has since grown past the trio threshold keeps showing "Duo" until
-      // someone visits the Teams tab.
-      const teamSize =
-        tournament.phase === "registration" || tournament.phase === "ranking"
-          ? suggestedTeamSize(registrations.length)
-          : tournament.squadSize;
-
       return {
         ...tournament,
         playerCount: registrations.length,
-        teamSize,
         joined: registrations.some((r) => r.userId === user.id),
         winner,
       };
@@ -123,7 +111,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                       <Users size={16} />
                       {tournament.playerCount}/{tournament.maxPlayers} hráčů
                     </span>
-                    <span>{teamSizeLabel(tournament.teamSize)}</span>
                   </p>
                 </div>
                 <ArrowRight size={20} className={styles.arrow} />
