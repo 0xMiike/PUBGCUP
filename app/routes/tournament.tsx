@@ -106,7 +106,6 @@ function UpcomingRounds({
 
   return (
     <section className={styles.roundsWidget}>
-      <h2 className={styles.roundsTitle}>Další kola</h2>
       <div className={styles.roundsScroll}>
         <ol className={styles.roundsRow}>
           {rounds.map((round) => {

@@ -29,16 +29,13 @@
 
 // ------------------------------------------------------------ upcoming rounds
 .roundsWidget {
+  // Five 14rem cards + 1rem gaps = 74rem, wider than the 64rem page column —
+  // break out of it (centred) on wide viewports so the row never scrolls,
+  // while staying at 100% (and scrolling) on narrow ones.
+  --rounds-width: max(100%, min(74rem, 100vw - 4rem));
   margin-top: 1.25rem;
-}
-
-.roundsTitle {
-  margin-bottom: 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+  margin-left: calc((100% - var(--rounds-width)) / 2);
+  width: var(--rounds-width);
 }
 
 .roundsScroll {
