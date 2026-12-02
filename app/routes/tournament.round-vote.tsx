@@ -20,6 +20,7 @@ import { withCount } from "~/lib/format";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 import type { Stage } from "~/lib/store/types";
+import { useLiveRevalidate } from "~/lib/use-live-revalidate";
 import {
   finalsRoundLabel,
   PERSPECTIVES,
@@ -279,6 +280,9 @@ export default function RoundVote({ loaderData, actionData }: Route.ComponentPro
   const perspectiveVotable = votesPerspective(round);
   const perspectiveOpen = perspectiveVotable && round.perspective === null;
   const allDecided = !mapOpen && !perspectiveOpen;
+  // Poll while anything is still being voted on, so tallies, the "Hlasovalo"
+  // meter, and the admin closing the vote all show up without a reload.
+  useLiveRevalidate(!allDecided);
   const backTo = round.stage === "solo" ? "solo" : "finals";
   const fixedFormat =
     round.stage === "finals" && !perspectiveVotable

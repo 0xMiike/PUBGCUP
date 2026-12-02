@@ -1,6 +1,5 @@
-import { useEffect } from "react";
 import { Lock, LogIn, LogOut, Users } from "lucide-react";
-import { Form, Link, data, useRevalidator } from "react-router";
+import { Form, Link, data } from "react-router";
 
 import { ChampionPodium, EmptyState, MapThumb, PlayerAvatar, PlayerChip, PrimaryPanel, RankCell } from "~/components/app-ui";
 import { Alert, AlertDescription } from "~/components/ui/alert";
@@ -28,13 +27,11 @@ import { playerName, withCount } from "~/lib/format";
 import { isLobbyOpen, PHASE_ACTIONS } from "~/lib/phases";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
+import { useLiveRevalidate } from "~/lib/use-live-revalidate";
 import { cn } from "~/lib/utils";
 import styles from "./tournament.overview.module.scss";
 
 import type { Route } from "./+types/tournament.overview";
-
-/** How often the lobby re-checks who is in. Fast enough to feel live on a LAN. */
-const POLL_MS = 3000;
 
 type TournamentSummary = {
   table: Array<{
@@ -105,7 +102,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     isFull: roster.players.length >= tournament.maxPlayers,
     players: roster.players.map((p) => ({
       id: p.id,
-      name: p.pubgName ?? p.displayName,
+      name: p.displayName,
       avatarUrl: p.avatarUrl,
       isYou: p.id === user.id,
     })),
@@ -163,36 +160,6 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   return data({ error: "Neznámá akce." }, { status: 400 });
-}
-
-/** Poll while the lobby is open, so the roster fills in without a manual reload. */
-function useLivePlayerCount(enabled: boolean) {
-  const revalidator = useRevalidator();
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    const tick = () => {
-      // Skip while the tab is hidden or a reload is already in flight.
-      if (document.visibilityState !== "visible") return;
-      if (revalidator.state !== "idle") return;
-      revalidator.revalidate();
-    };
-
-    const id = setInterval(tick, POLL_MS);
-    // `visibilitychange` covers switching tabs; `focus` covers switching
-    // between two separate browser windows side by side, where the lobby tab
-    // never actually becomes hidden — on a LAN night people split screens
-    // rather than tabs, so both are needed to catch "just refocused".
-    document.addEventListener("visibilitychange", tick);
-    window.addEventListener("focus", tick);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", tick);
-      window.removeEventListener("focus", tick);
-    };
-    // `revalidator` is a stable object whose `.state` is read inside the tick.
-  }, [enabled, revalidator]);
 }
 
 function PlayerCard({
@@ -316,7 +283,8 @@ export default function TournamentLobby({ loaderData, actionData }: Route.Compon
   const error = actionData && "error" in actionData ? actionData.error : null;
   const notice = actionData && "notice" in actionData ? actionData.notice : null;
 
-  useLivePlayerCount(lobbyOpen);
+  // Poll while the lobby is open, so the roster fills in without a manual reload.
+  useLiveRevalidate(lobbyOpen);
 
   if (tournament.phase === "complete" && summary) {
     return <TournamentSummaryView summary={summary} />;

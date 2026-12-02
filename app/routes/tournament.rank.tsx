@@ -25,6 +25,7 @@ import { isRatingOpen } from "~/lib/phases";
 import { parseRank, RANKS } from "~/lib/skill";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
+import { useLiveRevalidate } from "~/lib/use-live-revalidate";
 import { cn } from "~/lib/utils";
 import styles from "./tournament.rank.module.scss";
 
@@ -53,7 +54,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     isRegistered: roster.players.some((p) => p.id === user.id),
     rateable: others.map((p) => ({
       id: p.id,
-      name: p.pubgName ?? p.displayName,
+      name: p.displayName,
       avatarUrl: p.avatarUrl,
       myScore: myVotes.get(p.id) ?? null,
     })),
@@ -173,6 +174,9 @@ export default function TournamentRank({ loaderData, actionData }: Route.Compone
   } = loaderData;
   const error = actionData && "error" in actionData ? actionData.error : null;
   const myDone = rateable.length > 0 && myRatedCount >= rateable.length;
+  // Poll while rating runs, so the lobby-wide progress (and the admin's
+  // "everyone's done" cue) updates as other players finish.
+  useLiveRevalidate(open);
 
   return (
     <div className={styles.stack}>
