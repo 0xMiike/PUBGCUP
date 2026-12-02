@@ -48,7 +48,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       ? {
           id: user.id,
           displayName: user.displayName,
-          pubgName: user.pubgName,
           avatarUrl: user.avatarUrl,
           isAdmin: user.isAdmin,
           onboarded: Boolean(user.onboardedAt),
@@ -112,7 +111,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className={styles.userTrigger}>
                     <PlayerAvatar name={user.displayName} src={user.avatarUrl} size="sm" />
-                    <span className={styles.userName}>{user.pubgName ?? user.displayName}</span>
+                    <span className={styles.userName}>{user.displayName}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className={styles.menuWide}>

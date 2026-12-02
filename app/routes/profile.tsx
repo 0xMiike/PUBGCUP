@@ -6,7 +6,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { MAX_PUBG_NAME, sanitizeDisplayName } from "~/lib/format";
+import { sanitizeDisplayName } from "~/lib/format";
 import { parseOnboarding } from "~/lib/onboarding.server";
 import { requireOnboardedUser } from "~/lib/session.server";
 import { RANKS } from "~/lib/skill";
@@ -84,7 +84,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
             <CardTitle className={styles.identityTitle}>
               <PlayerAvatar name={user.displayName} src={user.avatarUrl} size="lg" />
               <span>
-                {user.pubgName ?? user.displayName}
+                {user.displayName}
                 {user.isAdmin ? <span className={styles.adminTag}>admin</span> : null}
               </span>
             </CardTitle>
@@ -95,27 +95,11 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
         <Card>
           <CardHeader>
             <CardTitle>Herní profil</CardTitle>
-            <CardDescription>Přezdívka, pod kterou tě ostatní vidí v lobby.</CardDescription>
+            <CardDescription>Tvůj odhad skillu pro losování týmů.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form method="post" className={styles.form}>
               <input type="hidden" name="intent" value="profile" />
-
-              <div>
-                <Label htmlFor="pubgName" className={styles.fieldLabel}>
-                  Přezdívka v PUBG
-                </Label>
-                <Input
-                  id="pubgName"
-                  name="pubgName"
-                  defaultValue={user.pubgName ?? user.displayName}
-                  maxLength={MAX_PUBG_NAME}
-                  required
-                  autoComplete="off"
-                  className={styles.fieldInput}
-                />
-                <p className={styles.fieldHint}>Přesně jak ji máš ve hře.</p>
-              </div>
 
               <div>
                 <Label className={styles.fieldLabel}>Jak na tom jsi se skillem?</Label>
@@ -155,8 +139,7 @@ export default function Profile({ loaderData, actionData }: Route.ComponentProps
           <CardHeader>
             <CardTitle>Zobrazované jméno</CardTitle>
             <CardDescription>
-              Jméno, kterým ses zaregistroval. Ostatní tě v turnaji vidí pod
-              přezdívkou z PUBG.
+              Jméno, pod kterým tě ostatní vidí v turnaji.
             </CardDescription>
           </CardHeader>
           <CardContent>

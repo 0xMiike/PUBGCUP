@@ -4,9 +4,7 @@ import { Form, data, redirect } from "react-router";
 import { PlayerAvatar } from "~/components/app-ui";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { MAX_PUBG_NAME } from "~/lib/format";
 import { parseOnboarding } from "~/lib/onboarding.server";
 import { requireUser, safeRedirect } from "~/lib/session.server";
 import { RANKS } from "~/lib/skill";
@@ -28,9 +26,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return {
     next,
-    // The username they registered with is the best first guess at their PUBG
-    // nickname.
-    suggestedName: user.pubgName ?? user.displayName,
     selfRank: user.selfRank,
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
@@ -54,7 +49,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Onboarding({ loaderData, actionData }: Route.ComponentProps) {
-  const { next, suggestedName, selfRank, displayName, avatarUrl } = loaderData;
+  const { next, selfRank, displayName, avatarUrl } = loaderData;
   const error = actionData?.error ?? null;
 
   return (
@@ -77,23 +72,6 @@ export default function Onboarding({ loaderData, actionData }: Route.ComponentPr
 
       <Form method="post" className={styles.form}>
         <input type="hidden" name="next" value={next} />
-
-        <section className={styles.section}>
-          <Label htmlFor="pubgName" className={styles.sectionLabel}>
-            Tvoje přezdívka v PUBG
-          </Label>
-          <p className={styles.sectionHint}>Přesně tak, jak ji máš ve hře.</p>
-          <Input
-            id="pubgName"
-            name="pubgName"
-            defaultValue={suggestedName}
-            placeholder="např. Cpt_Chicken"
-            required
-            maxLength={MAX_PUBG_NAME}
-            autoComplete="off"
-            className={styles.nameInput}
-          />
-        </section>
 
         <section className={styles.section}>
           <Label className={styles.sectionLabel}>Jak na tom jsi se skillem?</Label>

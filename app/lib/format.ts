@@ -10,8 +10,6 @@ const INVISIBLE_CHARS =
   /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]|[\u{E0000}-\u{E007F}]/gu;
 
 export const MAX_DISPLAY_NAME = 24;
-/** PUBG nicknames go through the same sanitizer, so they share the cap. */
-export const MAX_PUBG_NAME = MAX_DISPLAY_NAME;
 
 /** Make an externally supplied name safe to render, or fall back if nothing survives. */
 export function sanitizeDisplayName(name: string, fallback: string): string {
@@ -24,9 +22,9 @@ export function sanitizeDisplayName(name: string, fallback: string): string {
  * nickname, so that wins over the registered username whenever it is set.
  */
 export function playerName(
-  user: { pubgName?: string | null; displayName?: string | null } | null | undefined,
+  user: { displayName?: string | null } | null | undefined,
 ): string {
-  return user?.pubgName || user?.displayName || "Neznámý hráč";
+  return user?.displayName || "Neznámý hráč";
 }
 
 const LOCALE = "cs-CZ";

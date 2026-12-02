@@ -80,7 +80,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const nameOf = (id: string) => {
     const u = roster.byId.get(id);
-    return u ? (u.pubgName ?? u.displayName) : "Neznámý hráč";
+    return u ? u.displayName : "Neznámý hráč";
   };
 
   const teams = finals.teams.map((team) => {
