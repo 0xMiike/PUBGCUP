@@ -23,6 +23,21 @@
   gap: 1rem;
 }
 
+.mapOptionForm {
+  position: relative;
+}
+
+.zoomButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+// Class + attribute so this outranks the dialog's own 24rem cap.
+.zoomDialog[data-slot="dialog-content"] {
+  max-width: min(56rem, calc(100% - 2rem));
+}
+
 .mapOption {
   display: flex;
   width: 100%;

@@ -57,10 +57,21 @@
     width: 7.5rem;
     height: 7.5rem;
   }
+  // The zoomed-in preview: as big as the space allows, never cropped.
+  &[data-size="full"] {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 8rem);
+    object-fit: contain;
+  }
 }
 
 .mapThumbFallback {
   display: flex;
+
+  &[data-size="full"] {
+    aspect-ratio: 1;
+  }
   align-items: center;
   justify-content: center;
   border: 1px dashed var(--border);

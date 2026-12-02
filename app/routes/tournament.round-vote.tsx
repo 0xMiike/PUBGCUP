@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+import { Lock, ZoomIn } from "lucide-react";
 import { Form, Link, data, useFetcher } from "react-router";
 
 import { MapThumb, PrimaryPanel, ProgressMeter } from "~/components/app-ui";
@@ -156,6 +156,31 @@ function countFor(tally: VoteCount[], choice: string): number {
   return tally.find((t) => t.choice === choice)?.count ?? 0;
 }
 
+/** A magnifier button that opens the map's artwork at full size. */
+function MapZoom({ map }: { map: string }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="secondary"
+          size="icon-sm"
+          className={styles.zoomButton}
+          aria-label={`Zvětšit mapu ${map}`}
+          title="Zvětšit mapu"
+        >
+          <ZoomIn />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className={styles.zoomDialog}>
+        <DialogHeader>
+          <DialogTitle>{map}</DialogTitle>
+        </DialogHeader>
+        <MapThumb map={map} size="full" />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function MapOption({
   map,
   count,
@@ -173,7 +198,7 @@ function MapOption({
   const error = fetcher.data && "error" in fetcher.data ? fetcher.data.error : null;
 
   return (
-    <fetcher.Form method="post">
+    <fetcher.Form method="post" className={styles.mapOptionForm}>
       <input type="hidden" name="intent" value="vote-map" />
       <button
         type="submit"
@@ -189,6 +214,8 @@ function MapOption({
           {withCount(count, "hlas", "hlasy", "hlasů")}
         </span>
       </button>
+      {/* A sibling of the vote button, not inside it — buttons can't nest. */}
+      <MapZoom map={map} />
       {error ? <p className={styles.optionError}>{error}</p> : null}
     </fetcher.Form>
   );
@@ -330,7 +357,10 @@ export default function RoundVote({ loaderData, actionData }: Route.ComponentPro
             </>
           ) : (
             <div className={styles.decided}>
-              <MapThumb map={round.map!} size="xl" />
+              <div className={styles.mapOptionForm}>
+                <MapThumb map={round.map!} size="xl" />
+                <MapZoom map={round.map!} />
+              </div>
               <span className={styles.decidedLabel}>{round.map}</span>
             </div>
           )}

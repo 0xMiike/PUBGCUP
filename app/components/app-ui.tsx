@@ -47,7 +47,7 @@ export function ScoreBadge({ score }: { score: number }) {
  * artwork yet, and official PUBG map art is Krafton's, so this app only ever
  * ships whatever's actually been dropped in `public/maps`.
  */
-const MAP_THUMB_ICON_SIZE = { sm: 14, default: 18, lg: 32, xl: 44 } as const;
+const MAP_THUMB_ICON_SIZE = { sm: 14, default: 18, lg: 32, xl: 44, full: 64 } as const;
 
 /** Tried in order per map, since whoever drops in art doesn't always export the same format. */
 const MAP_THUMB_EXTENSIONS = ["png", "webp", "jpg", "jpeg"] as const;
@@ -58,7 +58,7 @@ export function MapThumb({
   className,
 }: {
   map: string;
-  size?: "sm" | "default" | "lg" | "xl";
+  size?: keyof typeof MAP_THUMB_ICON_SIZE;
   className?: string;
 }) {
   const [extIndex, setExtIndex] = useState(0);
