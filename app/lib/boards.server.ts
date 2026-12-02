@@ -376,7 +376,13 @@ export async function redraftTeams(
   );
   await store.updateTournament(tournament.id, {
     squadSize: teamRound.teamSize,
-    settings: { ...tournament.settings, teamsDraftedForRound: teamRound.roundNo },
+    // A brand new draft is never confirmed yet — the lock belonged to the
+    // previous round's teams.
+    settings: {
+      ...tournament.settings,
+      teamsDraftedForRound: teamRound.roundNo,
+      teamsConfirmed: false,
+    },
   });
 
   return draft;
@@ -386,8 +392,8 @@ export async function redraftTeams(
  * Every team round needs its own unique teams, so the draft for whichever
  * round is next is generated the moment it's needed — nobody has to visit
  * the Teams tab first just to see who they're playing with. Idempotent: does
- * nothing once a fresh, matching draft already exists; the admin can still
- * reshuffle or swap players from the Teams tab afterwards.
+ * nothing once a fresh, matching draft already exists (locked or not); the
+ * admin can still reshuffle or swap players from the Teams tab afterwards.
  */
 export async function ensureFreshTeamDraft(
   tournament: Tournament,
@@ -398,9 +404,10 @@ export async function ensureFreshTeamDraft(
   if (needed === null) return; // round 5 is solo — nothing to draft
 
   const fresh = finals.teams.length > 0 && tournament.settings.teamsDraftedForRound === needed.roundNo;
-  // A confirmed/locked draft is never overwritten implicitly — the admin
-  // unlocks it on the Teams tab first, same as any other manual change.
-  if (fresh || tournament.settings.teamsConfirmed === true) return;
+  // The lock only protects the round it was confirmed for. Once that round
+  // has been played the draft is spent, so the next round's teams are drawn
+  // (and the lock lifted) automatically — no manual unlock + redraft each round.
+  if (fresh) return;
 
   await redraftTeams(tournament, roster, finals, needed);
 }
