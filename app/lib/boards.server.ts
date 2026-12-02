@@ -195,21 +195,42 @@ export type FinalsBoard = {
  * page visit (not just an explicit admin action) can call it safely.
  *
  * `playerCount` decides whether the schedule's two nominal trio rounds
- * actually play as trio or get downgraded to duo (see `suggestedTeamSize`) —
- * baked in at creation time, same as every other round field.
+ * actually play as trio or get downgraded to duo (see `suggestedTeamSize`).
+ * That is re-decided on every call, not just at creation: a round created
+ * while the lobby was still under the trio threshold keeps re-checking
+ * against the current roster until it's actually played, so a lobby that
+ * grows past 11 before that round airs still gets trio. Once results exist
+ * for it, its format is history and stays put.
  */
 export async function ensureFinalsSchedule(
   tournament: Tournament,
   playerCount: number,
 ): Promise<void> {
   const store = getStore();
-  const existing = await store.listRounds(tournament.id);
-  const existingNos = new Set(existing.filter((r) => r.stage === "finals").map((r) => r.roundNo));
+  const [existing, results] = await Promise.all([
+    store.listRounds(tournament.id),
+    store.listFinalsResults(tournament.id),
+  ]);
+  const finalsRounds = existing.filter((r) => r.stage === "finals");
+  const byRoundNo = new Map(finalsRounds.map((r) => [r.roundNo, r]));
+  const playedRoundIds = new Set(results.map((r) => r.roundId));
+
   for (const scheduled of FINALS_SCHEDULE) {
-    if (!existingNos.has(scheduled.roundNo)) {
-      const teamSize =
-        scheduled.teamSize === 3 ? suggestedTeamSize(playerCount) : scheduled.teamSize;
+    const teamSize =
+      scheduled.teamSize === 3 ? suggestedTeamSize(playerCount) : scheduled.teamSize;
+    const current = byRoundNo.get(scheduled.roundNo);
+
+    if (!current) {
       await store.createRound(tournament.id, "finals", null, { ...scheduled, teamSize });
+      continue;
+    }
+
+    if (
+      scheduled.teamSize === 3 &&
+      current.teamSize !== teamSize &&
+      !playedRoundIds.has(current.id)
+    ) {
+      await store.updateRound(current.id, { teamSize });
     }
   }
 }
