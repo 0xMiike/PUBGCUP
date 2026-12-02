@@ -69,7 +69,7 @@ const TABS = [
   { to: "scoreboard", label: "Žebříček", end: false },
   { to: "rank", label: "Hodnocení", end: false },
   { to: "teams", label: "Týmy", end: false },
-  { to: "finals", label: "Finále", end: false },
+  { to: "finals", label: "Přehled", end: false },
 ];
 
 /**

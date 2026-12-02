@@ -170,7 +170,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
 
       <Card>
         <CardHeader>
-          <CardTitle>Tabulka finále</CardTitle>
+          <CardTitle>Tabulka</CardTitle>
           <CardDescription>
             Body za umístění {scoring.placement.join(" · ")} plus {scoring.killPoints} za
             každé zabití, sečteno za každého hráče přes všech 5 kol — tým rozdělení body
@@ -234,7 +234,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
           <CardHeader>
             <CardTitle className={styles.roundTitle}>
               <span>
-                Finálové kolo {round.roundNo}
+                Kolo {round.roundNo}
                 <span className={styles.roundMap}>{round.formatLabel}</span>
                 {round.map ? <span className={styles.roundMap}>{round.map}</span> : null}
               </span>
@@ -325,7 +325,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                   ))}
                 </div>
                 <Button type="submit">
-                  <Save /> Uložit finálové kolo {round.roundNo}
+                  <Save /> Uložit kolo {round.roundNo}
                 </Button>
               </Form>
             ) : (
