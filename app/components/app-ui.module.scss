@@ -322,16 +322,16 @@
   font-weight: 600;
 
   &[data-place="1"] {
-    background: color-mix(in oklch, var(--chart-1), transparent 80%);
-    color: var(--chart-1);
+    background: color-mix(in oklch, var(--gold), transparent 78%);
+    color: var(--gold);
   }
   &[data-place="2"] {
-    background: var(--muted);
-    color: var(--foreground);
+    background: color-mix(in oklch, var(--silver), transparent 75%);
+    color: var(--silver);
   }
   &[data-place="3"] {
-    background: color-mix(in oklch, var(--chart-2), transparent 85%);
-    color: var(--chart-2);
+    background: color-mix(in oklch, var(--bronze), transparent 78%);
+    color: var(--bronze);
   }
   &[data-place="other"] {
     color: var(--muted-foreground);
@@ -362,13 +362,21 @@
 
   &[data-place="1"] {
     padding-top: 1.75rem;
-    border-color: color-mix(in oklch, var(--chart-1), transparent 60%);
-    background: color-mix(in oklch, var(--chart-1), transparent 92%);
+    border-color: color-mix(in oklch, var(--gold), transparent 55%);
+    background: color-mix(in oklch, var(--gold), transparent 92%);
+  }
+  &[data-place="2"] {
+    border-color: color-mix(in oklch, var(--silver), transparent 60%);
+    background: color-mix(in oklch, var(--silver), transparent 93%);
+  }
+  &[data-place="3"] {
+    border-color: color-mix(in oklch, var(--bronze), transparent 60%);
+    background: color-mix(in oklch, var(--bronze), transparent 93%);
   }
 }
 
 .podiumCrown {
-  color: var(--chart-1);
+  color: var(--gold);
 }
 
 .podiumRank {
@@ -378,7 +386,13 @@
 
   .podiumPlace[data-place="1"] & {
     font-size: 0.9375rem;
-    color: var(--chart-1);
+    color: var(--gold);
+  }
+  .podiumPlace[data-place="2"] & {
+    color: var(--silver);
+  }
+  .podiumPlace[data-place="3"] & {
+    color: var(--bronze);
   }
 }
 
@@ -399,7 +413,13 @@
   .podiumPlace[data-place="1"] & {
     font-size: 1.0625rem;
     font-weight: 600;
-    color: var(--chart-1);
+    color: var(--gold);
+  }
+  .podiumPlace[data-place="2"] & {
+    color: var(--silver);
+  }
+  .podiumPlace[data-place="3"] & {
+    color: var(--bronze);
   }
 }
 

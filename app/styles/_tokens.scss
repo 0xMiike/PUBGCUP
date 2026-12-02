@@ -45,6 +45,13 @@
   --chart-4: oklch(0.6256 0.1933 23); // red — rookie
   --chart-5: oklch(0.5452 0 0); // gray — potato
 
+  // Medal colors for the scoreboard's top three and the champion podium —
+  // deliberately separate from the chart/tier palette above so a 1st-place
+  // finish always reads as gold regardless of that player's peer-tier color.
+  --gold: oklch(0.8 0.165 85); // #e4b400-ish
+  --silver: oklch(0.82 0.006 247); // #c9cbcf-ish
+  --bronze: oklch(0.64 0.11 55); // #b3744a-ish
+
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.625rem;
