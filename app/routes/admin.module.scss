@@ -1,0 +1,86 @@
+.alert {
+  margin-bottom: 1rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.createForm {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+
+.empty {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.tournamentList {
+  > li {
+    border-bottom: 1px solid var(--border);
+  }
+  > li:first-child {
+    padding-top: 0;
+  }
+  > li:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+}
+
+.tournamentRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+.tournamentName {
+  min-width: 0;
+  flex: 1;
+}
+
+.tournamentLink {
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.tournamentMeta {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.phaseForm {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phaseSelect {
+  width: 10rem;
+}
+
+.usersScroll {
+  overflow-x: auto;
+}
+
+.right {
+  text-align: right;
+}
+
+.inlineForm {
+  display: inline;
+}

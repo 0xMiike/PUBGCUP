@@ -1,0 +1,501 @@
+@use "../styles/mixins";
+
+// ------------------------------------------------------------- rank badge
+.rankBadge {
+  border: 1px solid var(--border);
+
+  &[data-rank="none"] {
+    color: var(--muted-foreground);
+  }
+  &[data-rank="1"] {
+    background: var(--muted);
+    color: var(--muted-foreground);
+  }
+  &[data-rank="2"] {
+    border-color: color-mix(in oklch, var(--chart-4), transparent 60%);
+    background: color-mix(in oklch, var(--chart-4), transparent 85%);
+    color: var(--chart-4);
+  }
+  &[data-rank="3"] {
+    border-color: color-mix(in oklch, var(--chart-3), transparent 60%);
+    background: color-mix(in oklch, var(--chart-3), transparent 85%);
+    color: var(--chart-3);
+  }
+  &[data-rank="4"] {
+    border-color: color-mix(in oklch, var(--chart-2), transparent 60%);
+    background: color-mix(in oklch, var(--chart-2), transparent 85%);
+    color: var(--chart-2);
+  }
+  &[data-rank="5"] {
+    border-color: color-mix(in oklch, var(--chart-1), transparent 60%);
+    background: color-mix(in oklch, var(--chart-1), transparent 85%);
+    color: var(--chart-1);
+  }
+}
+
+// ------------------------------------------------------------- map thumbnail
+.mapThumb,
+.mapThumbFallback {
+  display: block;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+
+  &[data-size="sm"] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  &[data-size="default"] {
+    width: 3rem;
+    height: 3rem;
+  }
+  &[data-size="lg"] {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+  &[data-size="xl"] {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+}
+
+.mapThumbFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+// ------------------------------------------------------------- player chip
+.fallbackText {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.chip {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chipBody {
+  min-width: 0;
+}
+
+.chipName {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+
+  &[data-size="default"] {
+    font-size: 1rem;
+  }
+}
+
+.chipSub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+// ------------------------------------------------------------------ stat
+.stat {
+  background: var(--card);
+  padding: 1rem 1.25rem;
+}
+
+.statLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin-top: 0.375rem;
+  font-size: 1.875rem;
+  font-weight: 600;
+}
+
+.statSub {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.statRow {
+  overflow: hidden;
+}
+
+.statRowGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border);
+
+  @media (min-width: 640px) {
+    &[data-cols="2"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    &[data-cols="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    &[data-cols="4"] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+// ------------------------------------------------------------ empty state
+.emptyState {
+  border-radius: var(--radius-xl);
+  border: 1px dashed var(--border);
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.emptyBody {
+  margin: 0.5rem auto 0;
+  max-width: 65ch;
+  color: var(--muted-foreground);
+}
+
+.emptyAction {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+}
+
+// ------------------------------------------------------------- phase pill
+.phasePill {
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+}
+
+.phaseDot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+// ------------------------------------------------------------ phase track
+.phaseTrack {
+  display: flex;
+  align-items: flex-start;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phaseOffTrack {
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklch, var(--primary), transparent 50%);
+  background: color-mix(in oklch, var(--primary), transparent 85%);
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.phaseStep {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 6rem;
+  text-align: center;
+}
+
+// The connecting line is drawn as two halves anchored to the marker itself
+// (not as a flex sibling eating leftover row space) so the circle — and the
+// label centred under it — never drifts off the step's true midpoint.
+.phaseMarkerWrap {
+  position: relative;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 2px;
+    background: var(--border);
+    transform: translateY(-50%);
+    transition: background-color 0.2s var(--ease-out);
+  }
+  &::before {
+    left: 0;
+    right: calc(50% + 1.25rem);
+  }
+  &::after {
+    left: calc(50% + 1.25rem);
+    right: 0;
+  }
+  &[data-lead="true"]::before {
+    background: var(--primary);
+  }
+  &[data-trail="true"]::after {
+    background: var(--primary);
+  }
+}
+
+.phaseStep:first-child .phaseMarkerWrap::before {
+  display: none;
+}
+.phaseStep:last-child .phaseMarkerWrap::after {
+  display: none;
+}
+
+.phaseMarker {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: all 0.2s var(--ease-out);
+
+  &[data-state="current"] {
+    border-color: var(--primary);
+    background: color-mix(in oklch, var(--primary), transparent 85%);
+    color: var(--primary);
+    box-shadow: 0 0 0 5px color-mix(in oklch, var(--primary), transparent 88%);
+  }
+  &[data-state="done"] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  &[data-state="todo"] {
+    border-style: dashed;
+    color: color-mix(in oklch, var(--muted-foreground), transparent 20%);
+  }
+}
+
+.phaseLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--muted-foreground), transparent 10%);
+  transition: color 0.2s var(--ease-out);
+
+  &[data-state="current"] {
+    color: var(--primary);
+  }
+  &[data-state="done"] {
+    color: var(--foreground);
+  }
+}
+
+// ------------------------------------------------------------------ rank cell
+.rankCell {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  &[data-place="1"] {
+    background: color-mix(in oklch, var(--chart-1), transparent 80%);
+    color: var(--chart-1);
+  }
+  &[data-place="2"] {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  &[data-place="3"] {
+    background: color-mix(in oklch, var(--chart-2), transparent 85%);
+    color: var(--chart-2);
+  }
+  &[data-place="other"] {
+    color: var(--muted-foreground);
+  }
+}
+
+// -------------------------------------------------------------- champion podium
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.5rem 0;
+}
+
+.podiumPlace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 8rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+
+  &[data-place="1"] {
+    padding-top: 1.75rem;
+    border-color: color-mix(in oklch, var(--chart-1), transparent 60%);
+    background: color-mix(in oklch, var(--chart-1), transparent 92%);
+  }
+}
+
+.podiumCrown {
+  color: var(--chart-1);
+}
+
+.podiumRank {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+
+  .podiumPlace[data-place="1"] & {
+    font-size: 0.9375rem;
+    color: var(--chart-1);
+  }
+}
+
+.podiumName {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.0625rem;
+
+  .podiumPlace[data-place="1"] & {
+    font-size: 1.5rem;
+  }
+}
+
+.podiumPoints {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+
+  .podiumPlace[data-place="1"] & {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--chart-1);
+  }
+}
+
+// ----------------------------------------------------------------- page title
+.pageTitle {
+  margin-bottom: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pageTitleHeading {
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pageTitleDescription {
+  margin-top: 0.5rem;
+  max-width: 65ch;
+  color: var(--muted-foreground);
+}
+
+// -------------------------------------------------------------- primary panel
+.primaryPanel {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.5rem;
+
+  @media (min-width: 640px) {
+    padding: 1.75rem;
+  }
+
+  &[data-tone="accent"] {
+    border-color: color-mix(in oklch, var(--primary), transparent 65%);
+    background: color-mix(in oklch, var(--primary), transparent 93%);
+  }
+}
+
+.primaryPanelTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.primaryPanelDescription {
+  margin-top: 0.5rem;
+  max-width: 65ch;
+  color: var(--muted-foreground);
+}
+
+.primaryPanelBody {
+  margin-top: 1.25rem;
+}
+
+// ------------------------------------------------------------- progress meter
+.progressMeterHead {
+  margin-bottom: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.progressMeterLabel {
+  font-weight: 500;
+}
+
+.progressMeterCount {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.progressMeterTrack {
+  height: 0.625rem;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-4xl);
+  background: var(--muted);
+}
+
+.progressMeterFill {
+  height: 100%;
+  border-radius: var(--radius-4xl);
+  background: var(--primary);
+  transition: width 0.5s var(--ease-out);
+}
+
+.progressMeterSub {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}

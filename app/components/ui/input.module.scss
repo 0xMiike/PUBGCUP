@@ -1,0 +1,31 @@
+@use "../../styles/mixins";
+
+.input {
+  height: 2rem;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--input);
+  background: color-mix(in oklch, var(--input), transparent 70%);
+  padding: 0.25rem 0.625rem;
+  font-size: 1rem;
+  color: var(--foreground);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  @include mixins.focus-ring;
+  @include mixins.invalid-ring;
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  &:disabled {
+    pointer-events: none;
+    cursor: not-allowed;
+    background: color-mix(in oklch, var(--input), transparent 20%);
+    opacity: 0.5;
+  }
+
+  @media (min-width: 768px) {
+    font-size: 0.875rem;
+  }
+}

@@ -1,0 +1,74 @@
+.page {
+  margin-inline: auto;
+  max-width: 32rem;
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.titleIcon {
+  color: var(--primary);
+}
+
+.cardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.qrFrame {
+  margin-inline: auto;
+  max-width: 16rem;
+}
+
+.qrFallback {
+  display: grid;
+  aspect-ratio: 1;
+  width: 100%;
+  place-items: center;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.qrImage {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: white;
+  padding: 0.5rem;
+}
+
+.qrSkeleton {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.codeBlock {
+  text-align: center;
+}
+
+.code {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+}
+
+.claimUrl {
+  margin-top: 0.5rem;
+  overflow-wrap: break-word;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.fullButton {
+  width: 100%;
+}

@@ -1,0 +1,26 @@
+{
+  "include": [
+    "app/lib/tournament.ts",
+    "app/lib/tournament.test.ts",
+    "app/lib/skill.ts",
+    "app/lib/skill.test.ts",
+    "app/lib/format.ts",
+    "app/lib/format.test.ts"
+  ],
+  "compilerOptions": {
+    "strict": true,
+    "types": [
+      "node"
+    ],
+    "lib": [
+      "ES2022"
+    ],
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

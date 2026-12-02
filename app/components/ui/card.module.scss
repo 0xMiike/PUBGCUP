@@ -1,0 +1,57 @@
+@use "../../styles/mixins";
+
+.card {
+  --card-spacing: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-spacing);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  padding-block: var(--card-spacing);
+  font-size: 0.875rem;
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-md);
+
+  &[data-size="sm"] {
+    --card-spacing: 0.75rem;
+  }
+}
+
+.header {
+  display: grid;
+  grid-auto-rows: min-content;
+  align-items: start;
+  gap: 0.25rem;
+  padding-inline: var(--card-spacing);
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1.375;
+  font-weight: 500;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.action {
+  justify-self: end;
+  align-self: start;
+}
+
+.content {
+  padding-inline: var(--card-spacing);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted), transparent 50%);
+  padding: var(--card-spacing);
+}

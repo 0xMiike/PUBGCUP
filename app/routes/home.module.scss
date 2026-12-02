@@ -1,0 +1,93 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.25rem;
+  text-decoration: none;
+  transition: border-color 0.18s var(--ease-out);
+
+  &:hover {
+    border-color: color-mix(in oklch, var(--primary), transparent 50%);
+
+    .arrow {
+      color: var(--primary);
+      transform: translateX(2px);
+    }
+  }
+}
+
+.body {
+  min-width: 0;
+  flex: 1;
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.joined {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.action {
+  margin-top: 0.375rem;
+  color: var(--muted-foreground);
+}
+
+.winnerLine {
+  margin-top: 0.375rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 500;
+  color: var(--chart-1);
+}
+
+.meta {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.arrow {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  transition: color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+}

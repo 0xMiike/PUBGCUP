@@ -1,0 +1,159 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ctaButton {
+  height: 3rem;
+  width: 100%;
+  font-size: 1rem;
+
+  @media (min-width: 640px) {
+    width: auto;
+  }
+}
+
+.phaseButton {
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.section {
+  // layout only, no own visual styling
+}
+
+.sectionHead {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sectionIcon {
+  color: var(--primary);
+}
+
+.countPill {
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  padding: 0.25rem 0.625rem;
+  font-size: 1rem;
+}
+
+.playerGrid {
+  display: grid;
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.playerCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1rem;
+}
+
+.playerBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.playerName {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.youTag {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--primary);
+}
+
+// --------------------------------------------------------- tournament summary
+.tableScroll {
+  overflow-x: auto;
+}
+
+.colIndex {
+  width: 3rem;
+}
+
+.right {
+  text-align: right;
+}
+
+.roundRecapList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.roundRecapRow {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 0.625rem 0.875rem;
+}
+
+.roundRecapInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.roundRecapTitle {
+  font-weight: 600;
+}
+
+.roundRecapMap {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.roundRecapWinner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  text-align: right;
+}
+
+.roundRecapWinnerLabel {
+  font-weight: 600;
+}
+
+.roundRecapWinnerSub {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+

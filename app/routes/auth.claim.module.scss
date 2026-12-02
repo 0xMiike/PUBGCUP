@@ -1,0 +1,37 @@
+.page {
+  margin-inline: auto;
+  max-width: 24rem;
+}
+
+.alert {
+  margin-bottom: 1rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.codeInput {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.fullButton {
+  width: 100%;
+}
+
+.hint {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.hintLink {
+  text-decoration: underline;
+}

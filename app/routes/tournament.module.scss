@@ -1,0 +1,226 @@
+.header {
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.action {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  color: var(--muted-foreground);
+}
+
+.meta {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.trackScroll {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+// ------------------------------------------------------------ upcoming rounds
+.roundsWidget {
+  margin-top: 1.25rem;
+}
+
+.roundsTitle {
+  margin-bottom: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.roundsScroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.roundsRow {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.roundCard {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 14rem;
+  list-style: none;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1.25rem 1rem;
+  text-align: center;
+
+  &[data-decided="false"] {
+    border-style: dashed;
+  }
+}
+
+.roundShuffleForm {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 1;
+}
+
+.roundShuffleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: color-mix(in oklch, var(--primary), transparent 85%);
+  color: var(--primary);
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: color-mix(in oklch, var(--primary), transparent 70%);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.roundPlayedBadge {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--primary), transparent 85%);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.roundCardLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .roundBigQuestion {
+    color: var(--primary);
+  }
+}
+
+.roundStage {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.roundCenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roundBigQuestion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: var(--radius-xl);
+  border: 1px dashed var(--border);
+  background: var(--muted);
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  transition: color 0.15s;
+}
+
+.roundInfo {
+  display: grid;
+  width: 100%;
+  gap: 0.25rem;
+}
+
+.roundInfoRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+
+  dt {
+    color: var(--muted-foreground);
+  }
+
+  dd {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-decided="false"] {
+      font-weight: 400;
+      color: var(--muted-foreground);
+    }
+  }
+}
+
+.roundVoteCta {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.tabs {
+  margin-bottom: 2rem;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1px;
+}
+
+.tab {
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: var(--foreground);
+  }
+
+  &[aria-current="page"] {
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
+}

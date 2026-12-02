@@ -1,0 +1,46 @@
+.alert {
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 0.125rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  font-size: 0.875rem;
+  background: var(--card);
+  color: var(--card-foreground);
+
+  &:has(> :global(svg)) {
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+  }
+
+  :global(svg) {
+    grid-row: span 2;
+    transform: translateY(0.125rem);
+  }
+
+  &[data-variant="destructive"] {
+    color: var(--destructive);
+
+    .description {
+      color: color-mix(in oklch, var(--destructive), transparent 10%);
+    }
+  }
+}
+
+.title {
+  font-weight: 500;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.action {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}

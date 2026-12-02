@@ -1,0 +1,213 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+// ------------------------------------------------------------- generate panel
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.generateForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.generateActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.bigButton {
+  height: 3rem;
+  font-size: 1rem;
+}
+
+.confirmRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+.ratersNote {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+// ------------------------------------------------------------------ section
+.sectionHead {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sectionTitleIcon {
+  color: var(--primary);
+}
+
+.sectionHint {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+// --------------------------------------------------------------- team cards
+.teamGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.teamCard {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1rem;
+}
+
+.teamCardHead {
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.teamName {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.teamMean {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+// -------------------------------------------------------------- swap tool
+.swapForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.swapPlayer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  transition: border-color 0.18s var(--ease-out), background-color 0.18s var(--ease-out);
+
+  &:hover:not(:disabled) {
+    border-color: var(--border);
+    background: color-mix(in oklch, var(--muted), transparent 40%);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: color-mix(in oklch, var(--primary), transparent 85%);
+  }
+}
+
+.swapPlayerName {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.swapPlayerScore {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.swapBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 1rem;
+}
+
+.swapBarText {
+  font-size: 0.875rem;
+}
+
+.swapBarActions {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+
+// ------------------------------------------------------------------ table
+.tableScroll {
+  overflow-x: auto;
+}
+
+.right {
+  text-align: right;
+}
+
+.scoreCell {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mutedCell {
+  color: var(--muted-foreground);
+}

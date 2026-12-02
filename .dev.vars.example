@@ -1,0 +1,22 @@
+# Local secrets for `npm run dev` / `npm run preview`.
+# Copy to `.dev.vars` (gitignored) and fill in. In production set these with
+# `npx wrangler secret put <NAME>` instead — never commit real keys.
+
+# Signs the login cookie. Any long random string; changing it logs everyone out.
+# Generate one: node -e "console.log(crypto.randomUUID()+crypto.randomUUID())"
+SESSION_SECRET=""
+
+# Supabase. Without these the app runs on seeded in-memory demo data.
+# The service-role key bypasses RLS — server-side only, never expose it.
+SUPABASE_URL=""
+SUPABASE_SERVICE_ROLE_KEY=""
+
+# Optional. Lifetime PUBG stats. Free from https://developer.pubg.com
+PUBG_API_KEY=""
+
+# Which PUBG shard to query: steam, kakao, xbox, psn, stadia.
+PUBG_SHARD="steam"
+
+# Only needed behind a custom domain or proxy; otherwise the origin of the
+# incoming request is used, which is what the device-pairing claim URL needs.
+# APP_URL="https://pubg-tourney.example.workers.dev"

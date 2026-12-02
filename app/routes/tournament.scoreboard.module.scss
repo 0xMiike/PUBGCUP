@@ -1,0 +1,41 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.leadCard {
+  border-color: color-mix(in oklch, var(--primary), transparent 55%);
+  background: color-mix(in oklch, var(--primary), transparent 92%);
+}
+
+.leadTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.trophyIcon {
+  color: var(--primary);
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.colIndex {
+  width: 2.5rem;
+}
+
+.right {
+  text-align: right;
+}
+
+.pointsCell {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.mutedRight {
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,20 @@
+/**
+ * Cloudflare Workers config. See https://developers.cloudflare.com/workers/wrangler/configuration/
+ *
+ * Secrets (SUPABASE_SERVICE_ROLE_KEY, SESSION_SECRET) are NOT stored here.
+ * Locally they come from `.dev.vars`; in production set them with
+ * `npx wrangler secret put <NAME>`.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pubg-tourney",
+  "main": "./workers/app.ts",
+  "compatibility_date": "2026-10-19",
+  // nodejs_compat keeps isomorphic npm packages (e.g. supabase-js) from tripping
+  // over missing Node built-ins when bundled for the Workers runtime.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+}

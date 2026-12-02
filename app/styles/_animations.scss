@@ -1,0 +1,87 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    transform: scale(0.95);
+  }
+}
+
+@keyframes zoom-out {
+  to {
+    transform: scale(0.95);
+  }
+}
+
+@keyframes slide-in-top {
+  from {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@keyframes slide-in-bottom {
+  from {
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-0.5rem);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(0.5rem);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Fade + zoom combo used by every Radix popover/content element; applies on
+// open, reverses on close via Radix's [data-state] attribute.
+@mixin popover-transition($slide: false) {
+  transform-origin: var(--radix-popper-transform-origin, center);
+
+  &[data-state="open"] {
+    animation: fade-in 120ms var(--ease-out), zoom-in 120ms var(--ease-out);
+    @if $slide {
+      &[data-side="bottom"] {
+        animation: fade-in 120ms var(--ease-out), zoom-in 120ms var(--ease-out), slide-in-top 120ms var(--ease-out);
+      }
+      &[data-side="top"] {
+        animation: fade-in 120ms var(--ease-out), zoom-in 120ms var(--ease-out), slide-in-bottom 120ms var(--ease-out);
+      }
+      &[data-side="left"] {
+        animation: fade-in 120ms var(--ease-out), zoom-in 120ms var(--ease-out), slide-in-right 120ms var(--ease-out);
+      }
+      &[data-side="right"] {
+        animation: fade-in 120ms var(--ease-out), zoom-in 120ms var(--ease-out), slide-in-left 120ms var(--ease-out);
+      }
+    }
+  }
+
+  &[data-state="closed"] {
+    animation: fade-out 100ms var(--ease-out), zoom-out 100ms var(--ease-out);
+  }
+}

@@ -1,0 +1,81 @@
+@use "../../styles/animations";
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 50;
+  background: color-mix(in oklch, black, transparent 90%);
+  backdrop-filter: blur(2px);
+
+  &[data-state="open"] {
+    animation: fade-in 120ms var(--ease-out);
+  }
+  &[data-state="closed"] {
+    animation: fade-out 100ms var(--ease-out);
+  }
+}
+
+.content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  display: grid;
+  width: 100%;
+  max-width: calc(100% - 2rem);
+  transform: translate(-50%, -50%);
+  gap: 1rem;
+  border-radius: var(--radius-xl);
+  background: var(--popover);
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-lg);
+  outline: none;
+  @include animations.popover-transition;
+
+  @media (min-width: 640px) {
+    max-width: 24rem;
+  }
+}
+
+.closeButton {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer {
+  margin: -1rem -1rem -1rem;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted), transparent 50%);
+  padding: 1rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.description {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}

@@ -1,0 +1,64 @@
+.container {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  caption-side: bottom;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.header tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.body tr:last-child {
+  border-bottom: 0;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklch, var(--muted), transparent 50%);
+  font-weight: 500;
+
+  tr:last-child {
+    border-bottom: 0;
+  }
+}
+
+.row {
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: color-mix(in oklch, var(--muted), transparent 50%);
+  }
+  &[data-state="selected"] {
+    background: var(--muted);
+  }
+}
+
+.head {
+  height: 2.5rem;
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--foreground);
+}
+
+.cell {
+  padding: 0.5rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.caption {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}

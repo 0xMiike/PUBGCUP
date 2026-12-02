@@ -1,0 +1,71 @@
+@use "@fontsource-variable/geist";
+@use "styles/tokens";
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+// Browsers default a bare <button>'s text to the light-mode "buttontext"
+// system color regardless of our dark theme, unless it sets its own `color`
+// (as the shadcn Button component's variants do). Reset it the same way `a`
+// is above, so raw buttons (vote options, score buttons) aren't black-on-dark.
+button {
+  font: inherit;
+  color: inherit;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  // 100vw counts the scrollbar, so a full-bleed child overhangs by its width.
+  // "clip" trims that without creating a scroll container — unlike
+  // "hidden", which would break the sticky header.
+  overflow-x: clip;
+  background-image: radial-gradient(
+      60rem 30rem at 12% -12%,
+      color-mix(in oklch, var(--primary), transparent 88%),
+      transparent 70%
+    ),
+    radial-gradient(
+      45rem 25rem at 100% 0%,
+      color-mix(in oklch, var(--chart-3), transparent 90%),
+      transparent 70%
+    );
+  background-attachment: fixed;
+}
+
+// Scoreboards should not jitter as digits change.
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+// Break an element out of the centred page container, edge to edge.
+.full-bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

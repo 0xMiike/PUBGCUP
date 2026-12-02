@@ -1,0 +1,58 @@
+.group {
+  display: flex;
+  width: fit-content;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap, 2px);
+  border-radius: var(--radius-md);
+
+  &[data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  &[data-size="sm"] {
+    border-radius: min(var(--radius-sm), 10px);
+  }
+}
+
+.item {
+  flex-shrink: 0;
+
+  &:focus,
+  &:focus-visible {
+    z-index: 10;
+  }
+
+  // Segmented look when items touch (spacing = 0).
+  .group[data-spacing="0"] & {
+    border-radius: 0;
+    padding-inline: 0.5rem;
+
+    &:first-child {
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
+    }
+    &:last-child {
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+  }
+  .group[data-spacing="0"][data-orientation="vertical"] & {
+    &:first-child {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    &:last-child {
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+  }
+  .group[data-spacing="0"][data-variant="outline"] & {
+    border-left: 0;
+    &:first-child {
+      border-left: 1px solid var(--input);
+    }
+  }
+  .group[data-spacing="0"][data-orientation="vertical"][data-variant="outline"] & {
+    border-top: 0;
+    &:first-child {
+      border-top: 1px solid var(--input);
+    }
+  }
+}

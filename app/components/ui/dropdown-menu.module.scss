@@ -1,0 +1,168 @@
+@use "../../styles/animations";
+
+.content {
+  z-index: 50;
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  width: var(--radix-dropdown-menu-trigger-width);
+  min-width: 8rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  background: var(--popover);
+  padding: 0.25rem;
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-md);
+  @include animations.popover-transition(true);
+
+  &[data-state="closed"] {
+    overflow: hidden;
+  }
+}
+
+.item {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.375rem;
+  font-size: 0.875rem;
+  user-select: none;
+  outline: none;
+
+  &[data-inset="true"] {
+    padding-left: 1.75rem;
+  }
+
+  &:focus {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  &[data-variant="destructive"] {
+    color: var(--destructive);
+    &:focus {
+      background: color-mix(in oklch, var(--destructive), transparent 80%);
+      color: var(--destructive);
+    }
+    :global(svg) {
+      color: var(--destructive);
+    }
+  }
+
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  :global(svg) {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.checkboxItem,
+.radioItem {
+  position: relative;
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 2rem 0.25rem 0.375rem;
+  font-size: 0.875rem;
+  user-select: none;
+  outline: none;
+
+  &[data-inset="true"] {
+    padding-left: 1.75rem;
+  }
+  &:focus {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  &[data-disabled] {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  :global(svg) {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.itemIndicator {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.label {
+  padding: 0.25rem 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+
+  &[data-inset="true"] {
+    padding-left: 1.75rem;
+  }
+}
+
+.separator {
+  margin: 0.25rem -0.25rem;
+  height: 1px;
+  background: var(--border);
+}
+
+.shortcut {
+  margin-left: auto;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+}
+
+.subTrigger {
+  display: flex;
+  cursor: default;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.375rem;
+  font-size: 0.875rem;
+  user-select: none;
+  outline: none;
+
+  &[data-inset="true"] {
+    padding-left: 1.75rem;
+  }
+  &[data-state="open"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  :global(svg) {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+.subContent {
+  z-index: 50;
+  min-width: 6rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--popover);
+  padding: 0.25rem;
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-md);
+  @include animations.popover-transition(true);
+}

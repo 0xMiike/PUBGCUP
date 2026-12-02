@@ -1,0 +1,79 @@
+// Design tokens — plain CSS custom properties so color-mix() and runtime
+// dark-mode swapping keep working. SCSS only adds the @use import graph on
+// top; no Tailwind, no @theme.
+
+:root,
+.dark {
+  // Supabase's own dark palette: a true neutral gray (zero chroma, no blue or
+  // warm cast) with exactly one accent hue, their signature green. Values
+  // pulled straight from supabase.com's design tokens (gray-dark-*, brand-*)
+  // and converted to oklch — #1c1c1c (gray-dark-200) is the exact shade they
+  // show as "Dark gray" on supabase.com/brand, and #3fcf8e (brand-900) is
+  // their "Supabase green" swatch from the same page.
+  --background: oklch(0.2002 0 0); // #161616 — gray-dark-100
+  --foreground: oklch(0.9461 0 0); // #ededed — gray-dark-1200
+  --card: oklch(0.2264 0 0); // #1c1c1c — gray-dark-200
+  --card-foreground: oklch(0.9461 0 0);
+  --popover: oklch(0.2562 0 0); // #232323 — gray-dark-300
+  --popover-foreground: oklch(0.9461 0 0);
+
+  // Supabase's signature green — the only saturated color in the whole
+  // palette on purpose; everything else is grayscale or a status hue.
+  --primary: oklch(0.7626 0.154 159.3); // #3fcf8e — brand-900
+  --primary-foreground: oklch(0.1993 0.0376 160.4); // #041b10 — brand-100
+  --ring: oklch(0.7626 0.154 159.3);
+
+  --secondary: oklch(0.2768 0 0); // #282828 — gray-dark-400
+  --secondary-foreground: oklch(0.9461 0 0);
+  --muted: oklch(0.3012 0 0); // #2e2e2e — gray-dark-500
+  --muted-foreground: oklch(0.7058 0 0); // #a0a0a0 — gray-dark-1100
+  --accent: oklch(0.325 0 0); // #343434 — gray-dark-600
+  --accent-foreground: oklch(0.9461 0 0);
+  --destructive: oklch(0.6256 0.1933 23); // #e5484d — Supabase's red/tomato-900
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 15%);
+
+  // Categorical series, in peer-tier order: pro, tryhard, solid, rookie, potato.
+  // Also doubles as the app's general-purpose accent set (medal colors on the
+  // scoreboard, the demo-data banner), which is why the order is picked for
+  // "looks right reused elsewhere" as much as tier meaning — pro gets the
+  // brand green, and the rest borrow Supabase's own status hues (warning
+  // amber, info blue, destructive red) instead of arbitrary colors.
+  --chart-1: oklch(0.7626 0.154 159.3); // green — pro
+  --chart-2: oklch(0.8169 0.1639 75.8); // amber — tryhard
+  --chart-3: oklch(0.6493 0.193 251.8); // blue — solid
+  --chart-4: oklch(0.6256 0.1933 23); // red — rookie
+  --chart-5: oklch(0.5452 0 0); // gray — potato
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.375rem;
+  --radius-4xl: 1.625rem;
+
+  --sidebar: oklch(0.2264 0 0);
+  --sidebar-foreground: oklch(0.9461 0 0);
+  --sidebar-primary: oklch(0.7626 0.154 159.3);
+  --sidebar-primary-foreground: oklch(0.1993 0.0376 160.4);
+  --sidebar-accent: oklch(0.2768 0 0);
+  --sidebar-accent-foreground: oklch(0.9461 0 0);
+  --sidebar-border: oklch(1 0 0 / 11%);
+  --sidebar-ring: oklch(0.7058 0 0);
+
+  // Elevation — a crisp hairline plus a soft ambient shadow, so cards and
+  // popovers lift off the background instead of just outlining it.
+  --shadow-sm: 0 0 0 1px color-mix(in oklch, var(--foreground), transparent 88%),
+    0 2px 6px color-mix(in oklch, black, transparent 75%);
+  --shadow-md: 0 0 0 1px color-mix(in oklch, var(--foreground), transparent 88%),
+    0 10px 30px -8px color-mix(in oklch, black, transparent 45%);
+  --shadow-lg: 0 0 0 1px color-mix(in oklch, var(--foreground), transparent 86%),
+    0 24px 48px -12px color-mix(in oklch, black, transparent 35%);
+
+  --font-sans: "Geist Variable", sans-serif;
+  --font-heading: var(--font-sans);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
