@@ -82,10 +82,7 @@ export default function Onboarding({ loaderData, actionData }: Route.ComponentPr
           <Label htmlFor="pubgName" className={styles.sectionLabel}>
             Tvoje přezdívka v PUBG
           </Label>
-          <p className={styles.sectionHint}>
-            Přesně tak, jak ji máš ve hře — podle ní se později načítají statistiky.
-            Záleží na velikosti písmen.
-          </p>
+          <p className={styles.sectionHint}>Přesně tak, jak ji máš ve hře.</p>
           <Input
             id="pubgName"
             name="pubgName"
