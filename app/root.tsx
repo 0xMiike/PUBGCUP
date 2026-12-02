@@ -97,7 +97,7 @@ export default function App({ loaderData }: Route.ComponentProps) {
         <div className={styles.headerInner}>
           <Link to="/" className={styles.brand}>
             <Crosshair size={24} className={styles.brandIcon} />
-            <span className={styles.brandText}>PUBG LAN</span>
+            <span className={styles.brandText}>PUBG LAN CUP</span>
           </Link>
 
           <nav className={styles.nav}>
