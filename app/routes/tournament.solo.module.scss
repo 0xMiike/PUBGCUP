@@ -67,6 +67,7 @@
 
 .playerRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   border-radius: var(--radius-lg);
@@ -75,11 +76,15 @@
 }
 
 .playerName {
-  min-width: 0;
-  flex: 1;
+  // A hard floor so the name can still only truncate, never get squeezed to
+  // nothing by the two fixed-width score inputs — if there isn't room for
+  // both, the inputs wrap to their own line instead.
+  min-width: 8rem;
+  flex: 1 1 8rem;
 }
 
 .fieldGroup {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.375rem;
