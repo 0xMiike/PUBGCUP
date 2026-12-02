@@ -564,7 +564,10 @@ export async function loadUpcomingRounds(tournament: Tournament): Promise<Upcomi
       stage: r.stage,
       roundNo: r.roundNo,
       map: r.map,
-      teamSize: playedTeamSizeByRound.get(r.id) ?? r.teamSize,
+      // The solo decider's own results live in the same table (one row per
+      // player, memberIds length 1) — never let that override its teamSize
+      // away from null, or it reads as "Po 1" instead of "Sólo".
+      teamSize: r.teamSize === null ? null : (playedTeamSizeByRound.get(r.id) ?? r.teamSize),
       perspective: r.perspective,
       played: playedRoundIds.has(r.id),
     }));
