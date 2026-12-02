@@ -496,11 +496,16 @@ export function buildFinalsRoundViews(
       rows = [];
     }
 
+    // The label shows the team size actually played, not the round's stored
+    // `teamSize` — the two can drift apart, because drafting a round only
+    // ever updates `tournament.squadSize`, never the specific round row.
+    const actualTeamSize = isSolo ? null : rows.length > 0 ? rows[0].memberIds.length : round.teamSize;
+
     return {
       id: round.id,
       roundNo: round.roundNo,
       map: round.map,
-      formatLabel: finalsRoundLabel(round.teamSize, round.perspective),
+      formatLabel: finalsRoundLabel(actualTeamSize, round.perspective),
       played,
       pending: round.map === null || (isSolo && round.perspective === null),
       needsDraft: !isSolo && !played && rows.length === 0,
@@ -542,6 +547,14 @@ export async function loadUpcomingRounds(tournament: Tournament): Promise<Upcomi
     ...soloResults.map((r) => r.roundId),
     ...finalsResults.map((r) => r.roundId),
   ]);
+  // The size actually played, keyed by round — can drift from the round's
+  // own stored `teamSize` (see `buildFinalsRoundViews`).
+  const playedTeamSizeByRound = new Map<string, number>();
+  for (const r of finalsResults) {
+    if (!playedTeamSizeByRound.has(r.roundId)) {
+      playedTeamSizeByRound.set(r.roundId, r.memberIds.length);
+    }
+  }
 
   return rounds
     .filter((r) => r.stage === "finals" || !playedRoundIds.has(r.id))
@@ -551,7 +564,7 @@ export async function loadUpcomingRounds(tournament: Tournament): Promise<Upcomi
       stage: r.stage,
       roundNo: r.roundNo,
       map: r.map,
-      teamSize: r.teamSize,
+      teamSize: playedTeamSizeByRound.get(r.id) ?? r.teamSize,
       perspective: r.perspective,
       played: playedRoundIds.has(r.id),
     }));
