@@ -8,11 +8,9 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useRouteLoaderData,
 } from "react-router";
 
 import { PlayerAvatar } from "~/components/app-ui";
-import { LangToggle } from "~/components/lang-toggle";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -24,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Toaster } from "~/components/ui/sonner";
-import { langFromCookieHeader, useT, type Lang } from "~/lib/i18n";
+import { useT } from "~/lib/i18n";
 import { getUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 
@@ -58,17 +56,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       : null,
     // Surfaced in the UI so seeded demo data is never mistaken for the real thing.
     usingDemoStore: getStore().kind === "memory",
-    // Header toggle: Czech or Brno hantec (see ~/lib/i18n).
-    lang: langFromCookieHeader(request.headers.get("Cookie")),
   };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const root = useRouteLoaderData("root") as { lang?: Lang } | undefined;
   return (
     // Dark-only on purpose: this app lives on a projector and on phones in a dim room.
-    // Hantec is still Czech, as far as browsers and screen readers care.
-    <html lang="cs" data-lang={root?.lang ?? "cs"} className="dark">
+    <html lang="cs" className="dark">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -114,7 +108,6 @@ export default function App({ loaderData }: Route.ComponentProps) {
           </nav>
 
           <div className={styles.headerRight}>
-            <LangToggle />
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

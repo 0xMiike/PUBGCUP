@@ -17,10 +17,6 @@ export default [
   route("onboarding", "routes/onboarding.tsx"),
   route("profile", "routes/profile.tsx"),
   route("admin", "routes/admin.tsx"),
-
-  // The header's language toggle posts here; the choice lives in a cookie.
-  route("lang", "routes/lang.tsx"),
-
   route("t/:tournamentId", "routes/tournament.tsx", [
     index("routes/tournament.overview.tsx"),
     route("scoreboard", "routes/tournament.scoreboard.tsx"),
