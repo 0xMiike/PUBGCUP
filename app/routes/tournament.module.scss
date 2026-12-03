@@ -111,7 +111,7 @@
   text-align: center;
   color: var(--primary-foreground);
   box-shadow: 0 4px 12px color-mix(in oklch, black, transparent 75%);
-  animation: hint-bounce 1.4s ease-in-out infinite;
+  animation: hint-bounce 1.8s ease-in-out infinite;
   transform-origin: 50% 100%;
 
   // The arrow, pointing down at the card.
@@ -130,7 +130,7 @@
   }
 }
 
-// A clear, springy bounce: hop up, land with a squash, a smaller second hop,
+// A gentle bounce: a light hop up, an easy landing, a smaller second hop,
 // then a short rest before the next one.
 @keyframes hint-bounce {
   0%,
@@ -138,16 +138,16 @@
     transform: translateY(0) scale(1, 1);
   }
   10% {
-    transform: translateY(0) scale(1.06, 0.92);
+    transform: translateY(0) scale(1.02, 0.98);
   }
   30% {
-    transform: translateY(-0.9rem) scale(0.97, 1.04);
+    transform: translateY(-0.5rem) scale(0.99, 1.02);
   }
   48% {
-    transform: translateY(0) scale(1.04, 0.95);
+    transform: translateY(0) scale(1.02, 0.98);
   }
   58% {
-    transform: translateY(-0.35rem) scale(1, 1);
+    transform: translateY(-0.2rem) scale(1, 1);
   }
   68% {
     transform: translateY(0) scale(1, 1);

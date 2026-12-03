@@ -7,7 +7,7 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 45;
   border-bottom: 1px solid var(--border);
   background: color-mix(in oklch, var(--background), transparent 15%);
   backdrop-filter: blur(8px);
