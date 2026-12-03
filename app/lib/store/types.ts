@@ -190,6 +190,11 @@ export interface Store {
     patch: Partial<Pick<Tournament, "name" | "phase" | "squadSize" | "maxPlayers" | "settings">>,
   ): Promise<Tournament>;
   deleteTournament(id: string): Promise<void>;
+  /**
+   * Wipe the whole database — every tournament (and everything under it) and
+   * every account except `keepUserId`, so the admin doing it stays signed in.
+   */
+  flushAll(keepUserId: string): Promise<void>;
 
   listRegistrations(tournamentId: string): Promise<Registration[]>;
   register(tournamentId: string, userId: string): Promise<void>;

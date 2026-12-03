@@ -1,4 +1,4 @@
-import { data } from "react-router";
+import { data, redirect } from "react-router";
 
 import { playerName } from "./format";
 import {
@@ -11,7 +11,15 @@ import {
   type SkillRow,
 } from "./skill";
 import { getStore } from "./store/index.server";
-import type { AppUser, FinalsResult, Round, SoloResult, Stage, Team, Tournament } from "./store/types";
+import type {
+  AppUser,
+  FinalsResult,
+  Round,
+  SoloResult,
+  Stage,
+  Team,
+  Tournament,
+} from "./store/types";
 import {
   DEFAULT_FINALS_PLACEMENT,
   DEFAULT_KILL_POINTS,
@@ -19,14 +27,13 @@ import {
   FINALS_SCHEDULE,
   finalsRoundLabel,
   nextTeamRound,
-  performanceScores,
+  type Perspective,
   standings,
   suggestedTeamSize,
-  type PerformanceEntry,
   type ScoringConfig,
   type StandingRow,
 } from "./tournament";
-import { tallyVotes, type VoteCount } from "./voting";
+import { leadingChoice, tallyVotes, type VoteCount } from "./voting";
 
 /**
  * Read models shared by the tournament routes. Keeping the aggregation here means
@@ -113,6 +120,18 @@ export async function loadSolo(tournament: Tournament): Promise<SoloBoard> {
   );
 
   return { rounds, results, table, byRound };
+}
+
+/**
+ * The tournament walks lobby → skill rating → overview, and the first two
+ * steps are a single bare page each. Overview pages call this from their
+ * loader so a visit during either step lands on the step instead.
+ * (Checked per route rather than by comparing URLs in the layout: data
+ * requests carry their own `.data` URLs, which never match a page path.)
+ */
+export function redirectToActiveStep(tournament: Tournament): void {
+  if (tournament.phase === "registration") throw redirect(`/t/${tournament.id}`);
+  if (tournament.phase === "ranking") throw redirect(`/t/${tournament.id}/rank`);
 }
 
 // ------------------------------------------------------------ skill scores
@@ -225,6 +244,14 @@ export async function ensureFinalsSchedule(
       continue;
     }
 
+    // Rounds created before FPP/TPP became a vote carry the old fixed
+    // perspective. A vote only ever decides map and perspective together, so
+    // a perspective without a map can only be that leftover — clear it so the
+    // round gets voted like the rest.
+    if (current.map === null && current.perspective !== null && !playedRoundIds.has(current.id)) {
+      await store.updateRound(current.id, { perspective: null });
+    }
+
     if (
       scheduled.teamSize === 3 &&
       current.teamSize !== teamSize &&
@@ -300,35 +327,17 @@ export async function ensureTournamentClosed(
 }
 
 /**
- * Each player's draft score: their pre-tournament skill rating, blended with
- * how they've actually performed on every map played so far (solo rounds,
- * plus whichever finals rounds are already in the books). Recomputed fresh
- * every time a round is drafted, so a player who's been crushing it climbs
- * the draft order and one who's been struggling doesn't keep getting
- * balanced as if they still were whatever the pre-tournament rating said.
+ * Each player's draft score: the skill score from the rating step, nothing
+ * else. It is frozen once rating closes (no more votes can land) and is never
+ * blended with match results, so the numbers the draft balances on stay the
+ * same from the first team round to the last.
  */
 export async function loadDraftPool(
   tournament: Tournament,
   roster: Roster,
-  finals: FinalsBoard,
 ): Promise<Map<string, number>> {
-  const [skill, solo] = await Promise.all([loadSkill(tournament, roster), loadSolo(tournament)]);
-
-  const soloByUser = new Map(solo.table.map((row) => [row.entityId, row]));
-  const finalsByUser = new Map(finals.table.map((row) => [row.entityId, row]));
-
-  const entries: PerformanceEntry[] = roster.players.map((player) => {
-    const soloRow = soloByUser.get(player.id);
-    const finalsRow = finalsByUser.get(player.id);
-    return {
-      userId: player.id,
-      skillScore: skill.byUserId.get(player.id)?.score ?? NEUTRAL_SCORE,
-      points: (soloRow?.points ?? 0) + (finalsRow?.points ?? 0),
-      roundsPlayed: (soloRow?.roundsPlayed ?? 0) + (finalsRow?.roundsPlayed ?? 0),
-    };
-  });
-
-  return performanceScores(entries);
+  const skill = await loadSkill(tournament, roster);
+  return new Map(skill.rows.map((row) => [row.userId, row.score]));
 }
 
 /** Finals round numbers that already have at least one saved result. */
@@ -360,7 +369,7 @@ export async function redraftTeams(
   finals: FinalsBoard,
   teamRound: { roundNo: number; teamSize: number },
 ): Promise<Draft> {
-  const scoreOf = await loadDraftPool(tournament, roster, finals);
+  const scoreOf = await loadDraftPool(tournament, roster);
   const draft = buildTeams(
     roster.players.map((p) => ({ id: p.id, score: scoreOf.get(p.id) ?? NEUTRAL_SCORE })),
     teamRound.teamSize,
@@ -429,7 +438,7 @@ export type FinalsRoundView = {
   map: string | null;
   formatLabel: string;
   played: boolean;
-  /** Map and/or perspective (solo decider only) still need a lobby vote. */
+  /** Map and/or perspective still need a lobby vote. */
   pending: boolean;
   /** A team round with no draft currently matching its format — nothing to enter yet. */
   needsDraft: boolean;
@@ -514,7 +523,7 @@ export function buildFinalsRoundViews(
       map: round.map,
       formatLabel: finalsRoundLabel(actualTeamSize, round.perspective),
       played,
-      pending: round.map === null || (isSolo && round.perspective === null),
+      pending: round.map === null || round.perspective === null,
       needsDraft: !isSolo && !played && rows.length === 0,
       requiredTeamSize: round.teamSize,
       rows,
@@ -594,8 +603,8 @@ export type RoundVoting = {
 };
 
 /**
- * Live vote tallies for one round's map and (for the solo decider only)
- * perspective — every other round has its perspective fixed by the schedule.
+ * Live vote tallies for one round's map and
+ * perspective (FPP/TPP), both voted in every finals round.
  */
 export async function loadRoundVoting(round: Round, userId: string): Promise<RoundVoting> {
   const votes = await getStore().listRoundVotes(round.id);
@@ -611,6 +620,39 @@ export async function loadRoundVoting(round: Round, userId: string): Promise<Rou
     mapVoters: mapVotes.length,
     perspectiveVoters: perspectiveVotes.length,
   };
+}
+
+/**
+ * Settle a round's vote the moment every player on the roster has voted —
+ * nobody has to wait for the admin to close it. Map and perspective (finals
+ * rounds vote both) are only ever set together, once both are complete, so a
+ * half-decided round never exists. Returns whether it resolved anything.
+ */
+export async function resolveVoteIfEveryoneVoted(round: Round, roster: Roster): Promise<boolean> {
+  const playerIds = new Set(roster.players.map((p) => p.id));
+  if (playerIds.size === 0) return false;
+
+  const needsMap = round.map === null;
+  const needsPerspective = round.stage === "finals" && round.perspective === null;
+  if (!needsMap && !needsPerspective) return false;
+
+  // Votes from someone who has since left the roster don't count either way.
+  const votes = (await getStore().listRoundVotes(round.id)).filter((v) => playerIds.has(v.userId));
+  const choicesFor = (category: "map" | "perspective") =>
+    votes.filter((v) => v.category === category).map((v) => v.choice);
+  const everyoneVoted = (category: "map" | "perspective") =>
+    new Set(votes.filter((v) => v.category === category).map((v) => v.userId)).size >= playerIds.size;
+
+  if (needsMap && !everyoneVoted("map")) return false;
+  if (needsPerspective && !everyoneVoted("perspective")) return false;
+
+  const patch: Partial<Pick<Round, "map" | "perspective">> = {};
+  if (needsMap) patch.map = leadingChoice(tallyVotes(choicesFor("map")));
+  if (needsPerspective) {
+    patch.perspective = leadingChoice(tallyVotes(choicesFor("perspective"))) as Perspective | null;
+  }
+  await getStore().updateRound(round.id, patch);
+  return true;
 }
 
 /** Parse a non-negative integer out of form data, or null when blank/invalid. */

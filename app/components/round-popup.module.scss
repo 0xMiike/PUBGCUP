@@ -1,0 +1,203 @@
+// Class + attribute so this outranks the dialog's own 24rem cap.
+.dialog[data-slot="dialog-content"] {
+  max-width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  gap: 1.25rem;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+}
+
+.titleMeta {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.loading {
+  height: 12rem;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.sectionTitle {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+// ------------------------------------------------------------------ voting
+.mapGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.625rem;
+}
+
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.875rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+
+  &:hover:not(:disabled) {
+    border-color: color-mix(in oklch, var(--primary), transparent 50%);
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: color-mix(in oklch, var(--primary), transparent 85%);
+    opacity: 1;
+  }
+}
+
+.optionName {
+  font-weight: 600;
+}
+
+.optionCount {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.decidedMapInline {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  font-size: 0.9375rem;
+}
+
+// ----------------------------------------------------------------- decided
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.heroMap[data-size="full"] {
+  max-height: 18rem;
+  width: auto;
+  max-width: 100%;
+}
+
+.heroName {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.teamGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.625rem;
+}
+
+.teamCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.75rem 0.875rem;
+}
+
+.resultList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+}
+
+.rowInfo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.rowTitle {
+  font-weight: 600;
+}
+
+.rowNames {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.rowKills {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.detailLink {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

@@ -310,6 +310,19 @@ export const memoryStore: Store = {
     data.teams = data.teams.filter((t) => t.tournamentId !== id);
   },
 
+  async flushAll(keepUserId) {
+    data.users = data.users.filter((u) => u.id === keepUserId);
+    data.pairings = data.pairings.filter((p) => p.userId === keepUserId);
+    data.tournaments = [];
+    data.registrations = [];
+    data.ratings = [];
+    data.rounds = [];
+    data.roundVotes = [];
+    data.soloResults = [];
+    data.teams = [];
+    data.finalsResults = [];
+  },
+
   async listRegistrations(tournamentId) {
     return clone(
       data.registrations

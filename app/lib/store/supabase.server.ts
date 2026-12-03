@@ -328,6 +328,15 @@ export const supabaseStore: Store = {
     if (error) throw new Error(`delete tournament: ${error.message}`);
   },
 
+  async flushAll(keepUserId) {
+    // Rounds, teams, results, ratings and registrations cascade from
+    // tournaments; pairings and cached stats cascade from app_users.
+    const tournaments = await sb().from("tournaments").delete().not("id", "is", null);
+    if (tournaments.error) throw new Error(`flush tournaments: ${tournaments.error.message}`);
+    const users = await sb().from("app_users").delete().neq("id", keepUserId);
+    if (users.error) throw new Error(`flush users: ${users.error.message}`);
+  },
+
   async listRegistrations(tournamentId) {
     const rows = unwrap(
       await sb()

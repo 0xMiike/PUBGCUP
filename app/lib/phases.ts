@@ -32,7 +32,7 @@ export const PHASE_ACTIONS: Record<Phase, string> = {
   registration: "Čekáme na hráče",
   solo: "Zapisují se výsledky sólo kol",
   ranking: "Ohodnoť ostatní hráče",
-  teams: "Hrají se týmová kola finále",
+  teams: "Hrají se týmová kola",
   finals: "Hraje se sólo finále",
   complete: "Turnaj skončil",
 };

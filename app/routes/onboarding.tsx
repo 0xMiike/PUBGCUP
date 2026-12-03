@@ -2,13 +2,13 @@ import { ArrowRight } from "lucide-react";
 import { Form, data, redirect } from "react-router";
 
 import { PlayerAvatar } from "~/components/app-ui";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { parseOnboarding } from "~/lib/onboarding.server";
 import { requireUser, safeRedirect } from "~/lib/session.server";
 import { RANKS } from "~/lib/skill";
 import { getStore } from "~/lib/store/index.server";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./onboarding.module.scss";
 
 import type { Route } from "./+types/onboarding";
@@ -50,7 +50,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Onboarding({ loaderData, actionData }: Route.ComponentProps) {
   const { next, selfRank, displayName, avatarUrl } = loaderData;
-  const error = actionData?.error ?? null;
+  useActionToast(actionData);
 
   return (
     <div className={styles.page}>
@@ -64,11 +64,6 @@ export default function Onboarding({ loaderData, actionData }: Route.ComponentPr
         </div>
       </div>
 
-      {error ? (
-        <Alert variant="destructive" className={styles.errorAlert}>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
 
       <Form method="post" className={styles.form}>
         <input type="hidden" name="next" value={next} />

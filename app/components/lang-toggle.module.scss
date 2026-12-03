@@ -1,0 +1,30 @@
+.toggle {
+  display: flex;
+  gap: 0.125rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  padding: 0.1875rem;
+}
+
+.option {
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  padding: 0.3125rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+
+  &:hover {
+    color: var(--foreground);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px color-mix(in oklch, black, transparent 85%);
+  }
+}

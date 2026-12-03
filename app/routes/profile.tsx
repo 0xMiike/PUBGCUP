@@ -1,7 +1,6 @@
 import { Form, data } from "react-router";
 
 import { PageTitle, PlayerAvatar } from "~/components/app-ui";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -12,6 +11,7 @@ import { requireOnboardedUser } from "~/lib/session.server";
 import { RANKS } from "~/lib/skill";
 import { getStore } from "~/lib/store/index.server";
 import { UsernameTakenError } from "~/lib/store/types";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./profile.module.scss";
 
 import type { Route } from "./+types/profile";
@@ -60,23 +60,12 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Profile({ loaderData, actionData }: Route.ComponentProps) {
   const { user } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
-  const notice = actionData && "notice" in actionData ? actionData.notice : null;
+  useActionToast(actionData);
 
   return (
     <div className={styles.page}>
       <PageTitle title="Profil" description="Tvoje přezdívka a herní profil." />
 
-      {error ? (
-        <Alert variant="destructive" className={styles.alert}>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice ? (
-        <Alert className={styles.alert}>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
 
       <div className={styles.stack}>
         <Card>

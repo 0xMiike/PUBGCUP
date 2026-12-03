@@ -1,8 +1,7 @@
-import { Plus, Shield, ShieldOff, Trash2 } from "lucide-react";
+import { DatabaseZap, Plus, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { Form, Link, data } from "react-router";
 
 import { PageTitle, PhasePill, PlayerChip } from "~/components/app-ui";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -29,6 +28,7 @@ import { getStore } from "~/lib/store/index.server";
 import { teamSizeLabel } from "~/lib/skill";
 import { PHASES, type Phase } from "~/lib/store/types";
 import { cn } from "~/lib/utils";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./admin.module.scss";
 
 import type { Route } from "./+types/admin";
@@ -41,6 +41,9 @@ export function meta() {
  * max players by an admin asking for it directly in the data for now. */
 const DEFAULT_SQUAD_SIZE = 3;
 const DEFAULT_MAX_PLAYERS = 20;
+
+/** Typed by hand to confirm wiping the database — a stray click can't do it. */
+const FLUSH_CONFIRM_WORD = "SMAZAT";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const admin = await requireAdmin(request);
@@ -102,6 +105,17 @@ export async function action({ request }: Route.ActionArgs) {
     return { notice: `Turnaj „${tournament.name}“ smazán.` };
   }
 
+  if (intent === "flush-db") {
+    if (String(form.get("confirm") ?? "").trim() !== FLUSH_CONFIRM_WORD) {
+      return data(
+        { error: `Pro smazání databáze napiš do pole „${FLUSH_CONFIRM_WORD}“.` },
+        { status: 400 },
+      );
+    }
+    await store.flushAll(admin.id);
+    return { notice: "Databáze smazána — zůstal jen tvůj admin účet." };
+  }
+
   if (intent === "toggle-admin") {
     const userId = String(form.get("userId") ?? "");
     if (userId === admin.id) {
@@ -123,8 +137,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Admin({ loaderData, actionData }: Route.ComponentProps) {
   const { tournaments, users, adminId } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
-  const notice = actionData && "notice" in actionData ? actionData.notice : null;
+  useActionToast(actionData);
 
   return (
     <>
@@ -133,16 +146,6 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
         description="Vytvoř turnaj, posouvej ho fázemi a rozdávej admin práva."
       />
 
-      {error ? (
-        <Alert variant="destructive" className={styles.alert}>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice ? (
-        <Alert className={styles.alert}>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
 
       <div className={styles.stack}>
         <Card>
@@ -291,6 +294,46 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
                 ))}
               </TableBody>
             </Table>
+          </CardContent>
+        </Card>
+
+        <Card className={styles.dangerCard}>
+          <CardHeader>
+            <CardTitle className={styles.dangerTitle}>
+              <DatabaseZap size={20} /> Smazat celou databázi
+            </CardTitle>
+            <CardDescription>
+              Smaže všechny turnaje, kola, týmy, výsledky, hodnocení a všechny
+              hráčské účty. Zůstane jen tvůj admin účet. Tohle nejde vzít zpět.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form
+              method="post"
+              className={styles.createForm}
+              onSubmit={(event) => {
+                if (!confirm("Opravdu smazat celou databázi? Tohle nejde vzít zpět.")) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <input type="hidden" name="intent" value="flush-db" />
+              <div>
+                <Label htmlFor="flush-confirm">
+                  Pro potvrzení napiš {FLUSH_CONFIRM_WORD}
+                </Label>
+                <Input
+                  id="flush-confirm"
+                  name="confirm"
+                  required
+                  autoComplete="off"
+                  placeholder={FLUSH_CONFIRM_WORD}
+                />
+              </div>
+              <Button type="submit" variant="destructive">
+                <Trash2 /> Smazat databázi
+              </Button>
+            </Form>
           </CardContent>
         </Card>
       </div>

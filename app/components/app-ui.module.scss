@@ -321,6 +321,67 @@
   }
 }
 
+// Vertical variant: a slim column — small markers, a line running down
+// between them, labels to the right.
+.phaseTrack[data-orientation="vertical"] {
+  flex-direction: column;
+  min-width: 0;
+
+  .phaseStep {
+    position: relative;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding-bottom: 1.125rem;
+    text-align: left;
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    // The line down to the next step.
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 1.75rem;
+      bottom: 0;
+      left: calc(0.875rem - 1px);
+      width: 2px;
+      background: var(--border);
+    }
+    &[data-trail="true"]::after {
+      background: var(--primary);
+    }
+  }
+
+  .phaseMarkerWrap {
+    width: auto;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .phaseMarker {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-width: 1.5px;
+    font-size: 0.8125rem;
+
+    &[data-state="current"] {
+      box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary), transparent 85%);
+    }
+  }
+
+  .phaseLabel {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
 // ------------------------------------------------------------------ rank cell
 .rankCell {
   display: inline-flex;

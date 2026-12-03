@@ -2,7 +2,6 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { Form, data } from "react-router";
 
 import { EmptyState, PlayerChip, RankCell } from "~/components/app-ui";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -22,12 +21,13 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { loadRoster, loadSolo, requireTournament, scoringFor } from "~/lib/boards.server";
+import { loadRoster, loadSolo, redirectToActiveStep, requireTournament, scoringFor } from "~/lib/boards.server";
 import { withCount } from "~/lib/format";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 import { PUBG_MAPS, UNDECIDED_MAP } from "~/lib/tournament";
 import { cn } from "~/lib/utils";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./tournament.solo.module.scss";
 
 import { playerName } from "~/lib/format";
@@ -37,6 +37,7 @@ import type { Route } from "./+types/tournament.solo";
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireOnboardedUser(request);
   const tournament = await requireTournament(params.tournamentId);
+  redirectToActiveStep(tournament);
   const [roster, solo] = await Promise.all([loadRoster(tournament), loadSolo(tournament)]);
 
   return {
@@ -138,21 +139,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function TournamentSolo({ loaderData, actionData }: Route.ComponentProps) {
   const { isAdmin, players, rounds, table, scoring } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
-  const notice = actionData && "notice" in actionData ? actionData.notice : null;
+  useActionToast(actionData);
 
   return (
     <div className={styles.stack}>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice ? (
-        <Alert>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
 
       <Card>
         <CardHeader>

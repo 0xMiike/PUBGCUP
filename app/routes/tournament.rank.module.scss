@@ -4,10 +4,6 @@
   gap: 2rem;
 }
 
-.link {
-  text-decoration: underline;
-}
-
 .panelBody {
   display: flex;
   flex-direction: column;
@@ -105,8 +101,3 @@
   font-weight: 500;
 }
 
-.rowError {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--destructive);
-}

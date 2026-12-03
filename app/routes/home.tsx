@@ -8,6 +8,7 @@ import { playerName } from "~/lib/format";
 import { PHASE_ACTIONS } from "~/lib/phases";
 import { requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
+import { useT } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import styles from "./home.module.scss";
 
@@ -52,17 +53,18 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { tournaments, isAdmin } = loaderData;
+  const t = useT();
 
   return (
     <>
       <PageTitle
-        title="Turnaje"
-        description="Vyber si večer a skoč do lobby."
+        title={t("Turnaje")}
+        description={t("Vyber si večer a skoč do lobby.")}
         action={
           isAdmin ? (
             <Button asChild size="lg">
               <Link to="/admin">
-                <Plus /> Nový turnaj
+                <Plus /> {t("Nový turnaj")}
               </Link>
             </Button>
           ) : null
@@ -71,20 +73,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       {tournaments.length === 0 ? (
         <EmptyState
-          title="Zatím tu není žádný turnaj"
+          title={t("Zatím tu není žádný turnaj")}
           action={
             isAdmin ? (
               <Button asChild size="lg">
                 <Link to="/admin">
-                  <Plus /> Vytvořit turnaj
+                  <Plus /> {t("Vytvořit turnaj")}
                 </Link>
               </Button>
             ) : null
           }
         >
           {isAdmin
-            ? "Vytvoř ho v administraci a hráči se můžou začít přidávat."
-            : "Než se budeš moct přidat, musí nějaký vytvořit admin."}
+            ? t("Vytvoř ho v administraci a hráči se můžou začít přidávat.")
+            : t("Než se budeš moct přidat, musí nějaký vytvořit admin.")}
         </EmptyState>
       ) : (
         <ul className={styles.list}>
@@ -96,20 +98,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     <h2 className={styles.name}>{tournament.name}</h2>
                     <PhasePill phase={tournament.phase} />
                     {tournament.joined ? (
-                      <span className={styles.joined}>jsi přihlášený</span>
+                      <span className={styles.joined}>{t("jsi přihlášený")}</span>
                     ) : null}
                   </div>
                   {tournament.phase === "complete" && tournament.winner ? (
                     <p className={styles.winnerLine}>
-                      <Trophy size={15} /> Vyhrál {tournament.winner} — turnaj skončil
+                      <Trophy size={15} /> {t("Vyhrál {name} — turnaj skončil", { name: tournament.winner })}
                     </p>
                   ) : (
-                    <p className={styles.action}>{PHASE_ACTIONS[tournament.phase]}</p>
+                    <p className={styles.action}>{t(PHASE_ACTIONS[tournament.phase])}</p>
                   )}
                   <p className={cn("tabular", styles.meta)}>
                     <span className={styles.metaItem}>
                       <Users size={16} />
-                      {tournament.playerCount}/{tournament.maxPlayers} hráčů
+                      {t("{n}/{max} hráčů", { n: tournament.playerCount, max: tournament.maxPlayers })}
                     </span>
                   </p>
                 </div>

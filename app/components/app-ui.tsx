@@ -4,6 +4,7 @@ import { Check, Crown, Map as MapIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
+import { useT } from "~/lib/i18n";
 import { cn } from "~/lib/utils";
 import { PHASE_LABELS, PHASE_ORDER, phaseLabel, type Phase } from "~/lib/phases";
 import { rank, rankForScore } from "~/lib/skill";
@@ -16,22 +17,23 @@ export function RankBadge({
   value: number | null | undefined;
   className?: string;
 }) {
+  const t = useT();
   const r = value === null || value === undefined ? undefined : rank(value);
   if (!r) {
     return (
       <Badge variant="outline" data-rank="none" className={cn(styles.rankBadge, className)}>
-        Bez hodnocení
+        {t("Bez hodnocení")}
       </Badge>
     );
   }
   return (
     <Badge
       variant="outline"
-      title={r.blurb}
+      title={t(r.blurb)}
       data-rank={r.value}
       className={cn(styles.rankBadge, className)}
     >
-      {r.label}
+      {t(r.label)}
     </Badge>
   );
 }
@@ -186,10 +188,11 @@ export function EmptyState({
 }
 
 export function PhasePill({ phase }: { phase: string }) {
+  const t = useT();
   return (
     <Badge variant="outline" className={styles.phasePill}>
       <span className={styles.phaseDot} />
-      {phaseLabel(phase)}
+      {t(phaseLabel(phase))}
     </Badge>
   );
 }
@@ -200,15 +203,23 @@ export function PhasePill({ phase }: { phase: string }) {
  * Phases off the main track (`solo`) render as a single standalone marker so the
  * track never silently drops the player's current position.
  */
-export function PhaseTrack({ phase }: { phase: string }) {
+export function PhaseTrack({
+  phase,
+  orientation = "horizontal",
+}: {
+  phase: string;
+  /** "vertical" stacks the steps top to bottom, for a side column. */
+  orientation?: "horizontal" | "vertical";
+}) {
+  const t = useT();
   const currentIndex = PHASE_ORDER.indexOf(phase as (typeof PHASE_ORDER)[number]);
   const offTrack = currentIndex === -1;
 
   return (
-    <ol className={styles.phaseTrack}>
+    <ol className={styles.phaseTrack} data-orientation={orientation}>
       {offTrack ? (
         <li>
-          <span className={styles.phaseOffTrack}>{phaseLabel(phase)}</span>
+          <span className={styles.phaseOffTrack}>{t(phaseLabel(phase))}</span>
         </li>
       ) : null}
       {PHASE_ORDER.map((p, index) => {
@@ -223,18 +234,18 @@ export function PhaseTrack({ phase }: { phase: string }) {
         const leadFilled = !offTrack && index > 0 && index <= currentIndex;
         const trailFilled = !offTrack && index < currentIndex;
         return (
-          <li key={p} className={styles.phaseStep} data-state={state}>
+          <li key={p} className={styles.phaseStep} data-state={state} data-trail={trailFilled}>
             <span
               className={styles.phaseMarkerWrap}
               data-lead={leadFilled}
               data-trail={trailFilled}
             >
               <span className={styles.phaseMarker} data-state={state}>
-                {state === "done" ? <Check size={18} /> : index + 1}
+                {state === "done" ? <Check size={orientation === "vertical" ? 14 : 18} /> : index + 1}
               </span>
             </span>
             <span className={styles.phaseLabel} data-state={state}>
-              {PHASE_LABELS[p as Phase]}
+              {t(PHASE_LABELS[p as Phase])}
             </span>
           </li>
         );

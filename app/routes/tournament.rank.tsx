@@ -1,5 +1,5 @@
 import { Check, FastForward } from "lucide-react";
-import { Form, Link, data, useFetcher } from "react-router";
+import { Form, data, redirect, useFetcher } from "react-router";
 
 import {
   EmptyState,
@@ -21,12 +21,14 @@ import {
 } from "~/components/ui/dialog";
 import { loadRoster, loadSkill, requireTournament } from "~/lib/boards.server";
 import { withCount } from "~/lib/format";
+import { useT } from "~/lib/i18n";
 import { isRatingOpen } from "~/lib/phases";
 import { parseRank, RANKS } from "~/lib/skill";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 import { useLiveRevalidate } from "~/lib/use-live-revalidate";
 import { cn } from "~/lib/utils";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./tournament.rank.module.scss";
 
 import type { Route } from "./+types/tournament.rank";
@@ -34,6 +36,9 @@ import type { Route } from "./+types/tournament.rank";
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireOnboardedUser(request);
   const tournament = await requireTournament(params.tournamentId);
+  // Rating is a one-off step: once it's over, this page hands everyone on to
+  // the Týmy tab (players still here get moved by the live poll).
+  if (!isRatingOpen(tournament.phase)) throw redirect(`/t/${tournament.id}/teams`);
 
   const roster = await loadRoster(tournament);
   const [ratings, skill] = await Promise.all([
@@ -76,7 +81,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       return data({ error: "Hodnocení už neběží." }, { status: 400 });
     }
     await getStore().updateTournament(tournament.id, { phase: "teams" });
-    return { notice: "Hodnocení ukončeno — můžeš losovat týmy." };
+    throw redirect(`/t/${tournament.id}/teams`);
   }
 
   if (!isRatingOpen(tournament.phase)) {
@@ -102,6 +107,15 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   await getStore().upsertRating(tournament.id, user.id, rateeId, score);
+
+  // The last grade from the last player ends rating by itself — no waiting
+  // on the admin. Everyone still on this page is moved on to the overview by
+  // the live poll (this page's loader redirects once rating is over).
+  const skill = await loadSkill(tournament, roster);
+  if (skill.totalRaters >= 2 && skill.ratersDone >= skill.totalRaters) {
+    await getStore().updateTournament(tournament.id, { phase: "teams" });
+    throw redirect(`/t/${tournament.id}/teams`);
+  }
   return { ok: true };
 }
 
@@ -117,12 +131,13 @@ function RatingRow({
   };
   disabled: boolean;
 }) {
+  const t = useT();
   const fetcher = useFetcher<typeof action>();
 
   // Show the in-flight choice immediately rather than waiting for the round trip.
   const pending = fetcher.formData?.get("score");
   const value = pending !== null && pending !== undefined ? Number(pending) : player.myScore;
-  const failed = fetcher.data && "error" in fetcher.data ? fetcher.data.error : null;
+  useActionToast(fetcher.data);
 
   return (
     <li className={styles.row}>
@@ -131,14 +146,14 @@ function RatingRow({
         <span className={styles.rowName}>{player.name}</span>
         {value !== null ? (
           <span className={styles.done}>
-            <Check size={16} /> hotovo
+            <Check size={16} /> {t("hotovo")}
           </span>
         ) : null}
       </div>
 
       <fetcher.Form method="post" className={styles.scoreForm}>
         <input type="hidden" name="rateeId" value={player.id} />
-        <div role="group" aria-label={`Ohodnotit hráče ${player.name}`} className={styles.scoreGrid}>
+        <div role="group" aria-label={t("Ohodnotit hráče {name}", { name: player.name })} className={styles.scoreGrid}>
           {RANKS.map((r) => (
             <button
               key={r.value}
@@ -147,17 +162,16 @@ function RatingRow({
               value={r.value}
               disabled={disabled}
               aria-pressed={value === r.value}
-              title={r.blurb}
+              title={t(r.blurb)}
               className={styles.scoreButton}
             >
               <span className={cn("tabular", styles.scoreValue)}>{r.value}</span>
-              <span className={styles.scoreLabel}>{r.label}</span>
+              <span className={styles.scoreLabel}>{t(r.label)}</span>
             </button>
           ))}
         </div>
       </fetcher.Form>
 
-      {failed ? <p className={styles.rowError}>{failed}</p> : null}
     </li>
   );
 }
@@ -172,7 +186,8 @@ export default function TournamentRank({ loaderData, actionData }: Route.Compone
     ratersDone,
     totalRaters,
   } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
+  useActionToast(actionData);
+  const t = useT();
   const myDone = rateable.length > 0 && myRatedCount >= rateable.length;
   // Poll while rating runs, so the lobby-wide progress (and the admin's
   // "everyone's done" cue) updates as other players finish.
@@ -180,48 +195,33 @@ export default function TournamentRank({ loaderData, actionData }: Route.Compone
 
   return (
     <div className={styles.stack}>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-
-      {!open ? (
-        <Alert>
-          <AlertDescription>
-            Hodnocení je uzavřené.{" "}
-            <Link to="../teams" className={styles.link}>
-              Podívej se na týmy
-            </Link>
-            .
-          </AlertDescription>
-        </Alert>
-      ) : null}
 
       <PrimaryPanel
         tone={open && !myDone ? "accent" : "default"}
-        title={myDone ? "Ohodnotil jsi všechny" : "Ohodnoť ostatní hráče"}
+        title={myDone ? t("Ohodnotil jsi všechny") : t("Ohodnoť ostatní hráče")}
         description={
           myDone
-            ? "Počkej, než dohodnotí ostatní. Svoje známky můžeš do uzavření ještě měnit."
-            : "U každého hráče vyber 1 až 5 podle toho, jak dobrý podle tebe je. Nikdo nevidí, kdo mu co dal."
+            ? t("Počkej, než dohodnotí ostatní. Svoje známky můžeš do uzavření ještě měnit.")
+            : t("U každého hráče vyber 1 až 5 podle toho, jak dobrý podle tebe je. Nikdo nevidí, kdo mu co dal.")
         }
       >
         <div className={styles.panelBody}>
           <ProgressMeter
-            label="Hotovo z celého lobby"
+            label={t("Hotovo z celého lobby")}
             done={ratersDone}
             total={totalRaters}
             sub={
               ratersDone >= totalRaters
-                ? "Všichni dohodnotili — můžete losovat týmy."
-                : `Čeká se na ${withCount(totalRaters - ratersDone, "hráče", "hráče", "hráčů")}.`
+                ? t("Všichni dohodnotili — můžete losovat týmy.")
+                : t("Čeká se na {who}.", {
+                    who: withCount(totalRaters - ratersDone, t("hráče"), t("hráče"), t("hráčů")),
+                  })
             }
           />
 
           {rateable.length > 0 ? (
             <ProgressMeter
-              label="Tvoje hodnocení"
+              label={t("Tvoje hodnocení")}
               done={myRatedCount}
               total={rateable.length}
             />
@@ -231,25 +231,28 @@ export default function TournamentRank({ loaderData, actionData }: Route.Compone
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="secondary" size="lg">
-                  <FastForward /> Ukončit hodnocení předčasně
+                  <FastForward /> {t("Ukončit hodnocení předčasně")}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Ukončit hodnocení?</DialogTitle>
+                  <DialogTitle>{t("Ukončit hodnocení?")}</DialogTitle>
                   <DialogDescription>
                     {ratersDone >= totalRaters
-                      ? "Všichni jsou hotoví — můžeš rovnou losovat týmy."
-                      : `Zatím dohodnotilo ${ratersDone} z ${totalRaters} hráčů. Skill score se spočítá z toho, co je odevzdané — kdo nemá žádné hlasy, počítá se jen podle vlastního hodnocení.`}
+                      ? t("Všichni jsou hotoví — můžeš rovnou losovat týmy.")
+                      : t(
+                          "Zatím dohodnotilo {done} z {total} hráčů. Skill score se spočítá z toho, co je odevzdané — kdo nemá žádné hlasy, počítá se jen podle vlastního hodnocení.",
+                          { done: ratersDone, total: totalRaters },
+                        )}
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button variant="ghost">Zrušit</Button>
+                    <Button variant="ghost">{t("Zrušit")}</Button>
                   </DialogClose>
                   <Form method="post">
                     <Button type="submit" name="intent" value="end-rating">
-                      Ukončit a losovat
+                      {t("Ukončit a losovat")}
                     </Button>
                   </Form>
                 </DialogFooter>
@@ -261,10 +264,10 @@ export default function TournamentRank({ loaderData, actionData }: Route.Compone
 
       {!isRegistered ? (
         <Alert>
-          <AlertDescription>Nejsi na téhle soupisce, takže nehlasuješ.</AlertDescription>
+          <AlertDescription>{t("Nejsi na téhle soupisce, takže nehlasuješ.")}</AlertDescription>
         </Alert>
       ) : rateable.length === 0 ? (
-        <EmptyState title="Není koho hodnotit">V lobby zatím nikdo další není.</EmptyState>
+        <EmptyState title={t("Není koho hodnotit")}>{t("V lobby zatím nikdo další není.")}</EmptyState>
       ) : (
         <ul className={styles.grid}>
           {rateable.map((player) => (

@@ -13,6 +13,7 @@ import { Form, data, useNavigation } from "react-router";
 
 import {
   EmptyState,
+  MapThumb,
   PlayerAvatar,
   PlayerChip,
   PrimaryPanel,
@@ -42,21 +43,24 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import {
+  buildFinalsRoundViews,
   ensureFreshTeamDraft,
-  loadDraftPool,
   loadFinals,
   loadRoster,
   loadSkill,
   playedTeamRoundNos,
   redraftTeams,
+  redirectToActiveStep,
   requireTournament,
 } from "~/lib/boards.server";
 import { formatDecimal, withCount } from "~/lib/format";
+import { useT } from "~/lib/i18n";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
-import { teamSizeLabel } from "~/lib/skill";
+import { defaultTeamName, teamSizeLabel } from "~/lib/skill";
 import { getStore } from "~/lib/store/index.server";
 import { nextTeamRound } from "~/lib/tournament";
 import { cn } from "~/lib/utils";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./tournament.teams.module.scss";
 
 import type { Route } from "./+types/tournament.teams";
@@ -64,6 +68,7 @@ import type { Route } from "./+types/tournament.teams";
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireOnboardedUser(request);
   const tournament = await requireTournament(params.tournamentId);
+  redirectToActiveStep(tournament);
 
   const roster = await loadRoster(tournament);
   // Drafted the moment it's needed — this tab just shows/edits whatever the
@@ -73,34 +78,57 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     loadSkill(tournament, roster),
     loadFinals(tournament),
   ]);
-  // The live teams were balanced on skill blended with every map played so
-  // far — show that same blended score here, not the pre-tournament rating,
-  // so the numbers on screen match what actually drove the draft.
-  const draftScoreOf = await loadDraftPool(tournament, roster, finals);
-
   const nameOf = (id: string) => {
     const u = roster.byId.get(id);
     return u ? u.displayName : "Neznámý hráč";
   };
 
-  const teams = finals.teams.map((team) => {
-    const members = team.memberIds.map((id) => ({
-      id,
-      name: nameOf(id),
-      avatarUrl: roster.byId.get(id)?.avatarUrl ?? null,
-      score: draftScoreOf.get(id) ?? skill.byUserId.get(id)?.score ?? null,
+  // The skill score is frozen once rating closes — it is exactly what the
+  // draft balances on, every round.
+  const toTeamView = (id: string, name: string, memberIds: string[]) => {
+    const members = memberIds.map((memberId) => ({
+      id: memberId,
+      name: nameOf(memberId),
+      avatarUrl: roster.byId.get(memberId)?.avatarUrl ?? null,
+      score: skill.byUserId.get(memberId)?.score ?? null,
     }));
     const scores = members.map((m) => m.score ?? 0);
     return {
-      id: team.id,
-      name: team.name,
+      id,
+      name,
       meanScore:
         members.length === 0
           ? 0
           : Math.round((scores.reduce((a, b) => a + b, 0) / members.length) * 10) / 10,
       members: members.sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
     };
-  });
+  };
+
+  const teams = finals.teams.map((team) => toTeamView(team.id, team.name, team.memberIds));
+
+  // Every team round with its own teams: played rounds show the lineup frozen
+  // with their result, the next round shows the live (editable) draft, and
+  // rounds further out stay empty until their turn. The solo decider has no
+  // teams, so it is left out.
+  const liveRoundNo = teams.length > 0 ? (tournament.settings.teamsDraftedForRound ?? null) : null;
+  const rounds = buildFinalsRoundViews(tournament, finals, roster)
+    .filter((round) => round.requiredTeamSize !== null)
+    .map((round) => {
+      const live = !round.played && round.roundNo === liveRoundNo;
+      return {
+        id: round.id,
+        roundNo: round.roundNo,
+        map: round.map,
+        formatLabel: round.formatLabel,
+        played: round.played,
+        live,
+        teams: live
+          ? teams
+          : round.rows.map((row, index) =>
+              toTeamView(row.key, row.title ?? defaultTeamName(index), row.memberIds),
+            ),
+      };
+    });
 
   const means = teams.filter((t) => t.members.length > 0).map((t) => t.meanScore);
   const fullSize = Math.max(0, ...teams.map((t) => t.members.length));
@@ -135,6 +163,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       provisional: row.provisional,
     })),
     teams,
+    rounds,
     spread:
       means.length > 1 ? Math.round((Math.max(...means) - Math.min(...means)) * 10) / 10 : 0,
     // Flagged to the admin: the roster did not divide evenly.
@@ -241,6 +270,32 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 type TeamView = Route.ComponentProps["loaderData"]["teams"][number];
 
+function TeamGrid({ teams }: { teams: TeamView[] }) {
+  const t = useT();
+  return (
+    <div className={styles.teamGrid}>
+      {teams.map((team) => (
+        <div key={team.id} className={styles.teamCard}>
+          <div className={styles.teamCardHead}>
+            <h3 className={styles.teamName}>{t(team.name)}</h3>
+            <span className={cn("tabular", styles.teamMean)}>
+              ⌀ {formatDecimal(team.meanScore, 1)}
+            </span>
+          </div>
+          <ul className={styles.memberList}>
+            {team.members.map((member) => (
+              <li key={member.id} className={styles.memberRow}>
+                <PlayerChip name={member.name} avatarUrl={member.avatarUrl} size="sm" />
+                {member.score === null ? null : <ScoreBadge score={member.score} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Manual swap: tap one player, then another on a different team. Submitting is
  * a normal form post, so the swap survives without JS once both are chosen.
@@ -252,6 +307,7 @@ function SwapTool({
   teams: TeamView[];
   disabled: boolean;
 }) {
+  const t = useT();
   const [picked, setPicked] = useState<string[]>([]);
 
   const toggle = (id: string) =>
@@ -262,13 +318,13 @@ function SwapTool({
     );
 
   const nameOf = (id: string) =>
-    teams.flatMap((t) => t.members).find((m) => m.id === id)?.name ?? id;
+    teams.flatMap((team) => team.members).find((m) => m.id === id)?.name ?? id;
 
   const [a, b] = picked;
   const sameTeam =
     a && b
       ? teams.some(
-          (t) => t.members.some((m) => m.id === a) && t.members.some((m) => m.id === b),
+          (team) => team.members.some((m) => m.id === a) && team.members.some((m) => m.id === b),
         )
       : false;
 
@@ -282,7 +338,7 @@ function SwapTool({
         {teams.map((team) => (
           <div key={team.id} className={styles.teamCard}>
             <div className={styles.teamCardHead}>
-              <h3 className={styles.teamName}>{team.name}</h3>
+              <h3 className={styles.teamName}>{t(team.name)}</h3>
               <span className={cn("tabular", styles.teamMean)}>
                 ⌀ {formatDecimal(team.meanScore, 1)}
               </span>
@@ -318,21 +374,21 @@ function SwapTool({
           <span className={styles.swapBarText}>
             {picked.length === 1 ? (
               <>
-                Vybráno: <strong>{nameOf(a)}</strong>. Klepni na hráče z jiného týmu.
+                {t("Vybráno:")} <strong>{nameOf(a)}</strong>. {t("Klepni na hráče z jiného týmu.")}
               </>
             ) : (
               <>
-                Prohodit <strong>{nameOf(a)}</strong> ↔ <strong>{nameOf(b)}</strong>
+                {t("Prohodit")} <strong>{nameOf(a)}</strong> ↔ <strong>{nameOf(b)}</strong>
               </>
             )}
           </span>
           <div className={styles.swapBarActions}>
             <Button type="button" variant="ghost" onClick={() => setPicked([])}>
-              <X /> Zrušit výběr
+              <X /> {t("Zrušit výběr")}
             </Button>
             <Button type="submit" disabled={disabled || picked.length < 2 || sameTeam}>
               <ArrowLeftRight />
-              {sameTeam ? "Stejný tým" : "Prohodit"}
+              {sameTeam ? t("Stejný tým") : t("Prohodit")}
             </Button>
           </div>
         </div>
@@ -353,11 +409,12 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
     totalRaters,
     skills,
     teams,
+    rounds,
     spread,
     shortTeams,
   } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
-  const notice = actionData && "notice" in actionData ? actionData.notice : null;
+  useActionToast(actionData);
+  const t = useT();
   // `replaceTeams` deletes then re-inserts non-atomically — two redraft
   // submissions landing a few milliseconds apart (an impatient double-click,
   // or the quick shuffle button on a round card firing alongside this form)
@@ -377,33 +434,23 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
 
   return (
     <div className={styles.page}>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice ? (
-        <Alert>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
 
       <StatRow>
-        <Stat label="Hráčů" value={playerCount} />
+        <Stat label={t("Hráčů")} value={playerCount} />
         <Stat
-          label="Týmů"
+          label={t("Týmů")}
           value={teams.length || "—"}
-          sub={hasTeams ? teamSizeLabel(teamSize) : "zatím nevylosováno"}
+          sub={hasTeams ? teamSizeLabel(teamSize) : t("zatím nevylosováno")}
         />
         <Stat
-          label="Rozdíl týmů"
+          label={t("Rozdíl týmů")}
           value={teams.length > 1 ? formatDecimal(spread, 2) : "—"}
-          sub={teams.length > 1 ? "méně je vyrovnanější" : "uvidíš po losování"}
+          sub={teams.length > 1 ? t("méně je vyrovnanější") : t("uvidíš po losování")}
         />
         <Stat
-          label="Ohodnotilo"
+          label={t("Ohodnotilo")}
           value={`${ratersDone}/${totalRaters}`}
-          sub="hráčů dokončilo"
+          sub={t("hráčů dokončilo")}
         />
       </StatRow>
 
@@ -411,11 +458,11 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
       {isAdmin ? (
         confirmed ? (
           <PrimaryPanel
-            title="Týmy jsou potvrzené"
+            title={t("Týmy jsou potvrzené")}
             description={
               needsRedraft
-                ? "Pro další kolo potřebuješ nové týmy — nejdřív tyhle odemkni."
-                : "Nikdo s nimi už nehýbe. Pokud je potřeba ještě něco upravit, odemkni je."
+                ? t("Pro další kolo potřebuješ nové týmy — nejdřív tyhle odemkni.")
+                : t("Nikdo s nimi už nehýbe. Pokud je potřeba ještě něco upravit, odemkni je.")
             }
           >
             <Form method="post">
@@ -427,33 +474,36 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
                 variant="outline"
                 disabled={submitting}
               >
-                <Lock /> Odemknout k úpravám
+                <Lock /> {t("Odemknout k úpravám")}
               </Button>
             </Form>
           </PrimaryPanel>
         ) : noMoreDrafting ? (
           <PrimaryPanel
-            title="Týmová kola finále jsou odehraná"
-            description="Zbývá jen sólo rozhodující kolo — tam týmy nejsou potřeba."
+            title={t("Týmová kola finále jsou odehraná")}
+            description={t("Zbývá jen sólo rozhodující kolo — tam týmy nejsou potřeba.")}
           />
         ) : (
           <PrimaryPanel
             tone="accent"
             title={
               needsRedraft
-                ? `Další kolo potřebuje nové ${teamSizeLabel(neededTeamSize!).toLowerCase()} týmy`
+                ? t("Další kolo potřebuje nové {size} týmy", { size: teamSizeLabel(neededTeamSize!).toLowerCase() })
                 : hasTeams
-                  ? "Zkontroluj a potvrď týmy"
-                  : `Vylosuj ${teamSizeLabel(neededTeamSize!).toLowerCase()} týmy`
+                  ? t("Zkontroluj a potvrď týmy")
+                  : t("Vylosuj {size} týmy", { size: teamSizeLabel(neededTeamSize!).toLowerCase() })
             }
             description={
               needsRedraft
                 ? teamSize !== neededTeamSize
-                  ? `Aktuální týmy jsou ${teamSizeLabel(teamSize).toLowerCase()} — další finálové kolo je na ${teamSizeLabel(neededTeamSize!).toLowerCase()}. Přelosuj.`
-                  : "Tyhle týmy už odehrály svoje kolo — každé kolo má vlastní losování, přelosuj pro další."
+                  ? t("Aktuální týmy jsou {size} — další finálové kolo je na {next}. Přelosuj.", {
+                      size: teamSizeLabel(teamSize).toLowerCase(),
+                      next: teamSizeLabel(neededTeamSize!).toLowerCase(),
+                    })
+                  : t("Tyhle týmy už odehrály svoje kolo — každé kolo má vlastní losování, přelosuj pro další.")
                 : hasTeams
-                  ? "Můžeš losovat znovu, prohodit jednotlivé hráče, nebo rozdělení potvrdit."
-                  : "Velikost týmu určuje finálový rozpis sám — hráči se seřadí podle skill score, dvojice se tvoří nejsilnější s nejslabším, trojice snake draftem s dorovnáváním."
+                  ? t("Můžeš losovat znovu, prohodit jednotlivé hráče, nebo rozdělení potvrdit.")
+                  : t("Velikost týmu určuje finálový rozpis sám — hráči se seřadí podle skill score, dvojice se tvoří nejsilnější s nejslabším, trojice snake draftem s dorovnáváním.")
             }
           >
             <div className={styles.panelBody}>
@@ -468,10 +518,10 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
                   >
                     <Shuffle />{" "}
                     {needsRedraft
-                      ? `Vylosovat ${teamSizeLabel(neededTeamSize!).toLowerCase()}`
+                      ? t("Vylosovat {size}", { size: teamSizeLabel(neededTeamSize!).toLowerCase() })
                       : hasTeams
-                        ? "Losovat znovu"
-                        : `Vylosovat ${teamSizeLabel(neededTeamSize!).toLowerCase()}`}
+                        ? t("Losovat znovu")
+                        : t("Vylosovat {size}", { size: teamSizeLabel(neededTeamSize!).toLowerCase() })}
                   </Button>
                 </div>
               </Form>
@@ -480,28 +530,29 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
                 <div className={styles.confirmRow}>
                   <Form method="post">
                     <Button type="submit" name="intent" value="confirm" size="lg" disabled={submitting}>
-                      <CheckCircle2 /> Potvrdit týmy
+                      <CheckCircle2 /> {t("Potvrdit týmy")}
                     </Button>
                   </Form>
 
                   <Dialog>
                     <DialogTrigger asChild>
                       <Button variant="ghost" size="lg" disabled={submitting}>
-                        <Trash2 /> Smazat týmy
+                        <Trash2 /> {t("Smazat týmy")}
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Smazat týmy?</DialogTitle>
+                        <DialogTitle>{t("Smazat týmy?")}</DialogTitle>
                         <DialogDescription>
-                          Zmizí všech {withCount(teams.length, "tým", "týmy", "týmů")}. Už
-                          zapsané finálové výsledky zůstanou — ty na živém rozdělení týmů
-                          nezávisí.
+                          {t(
+                            "Zmizí všech {what}. Už zapsané finálové výsledky zůstanou — ty na živém rozdělení týmů nezávisí.",
+                            { what: withCount(teams.length, t("tým"), t("týmy"), t("týmů")) },
+                          )}
                         </DialogDescription>
                       </DialogHeader>
                       <DialogFooter>
                         <DialogClose asChild>
-                          <Button variant="ghost">Zrušit</Button>
+                          <Button variant="ghost">{t("Zrušit")}</Button>
                         </DialogClose>
                         <Form method="post">
                           <Button
@@ -511,7 +562,7 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
                             variant="destructive"
                             disabled={submitting}
                           >
-                            Smazat
+                            {t("Smazat")}
                           </Button>
                         </Form>
                       </DialogFooter>
@@ -522,8 +573,10 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
 
               {ratersDone < totalRaters ? (
                 <p className={styles.ratersNote}>
-                  Zatím dohodnotilo {ratersDone} z {totalRaters} hráčů. Losovat můžeš
-                  i tak — kdo nemá hlasy, počítá se podle vlastního hodnocení.
+                  {t(
+                    "Zatím dohodnotilo {done} z {total} hráčů. Losovat můžeš i tak — kdo nemá hlasy, počítá se podle vlastního hodnocení.",
+                    { done: ratersDone, total: totalRaters },
+                  )}
                 </p>
               ) : null}
             </div>
@@ -535,82 +588,82 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
         <Alert>
           <AlertTriangle size={16} />
           <AlertDescription>
-            Počet hráčů nevyšel beze zbytku —{" "}
+            {t("Počet hráčů nevyšel beze zbytku —")}{" "}
             {shortTeams
-              .map((t) => `${t.name} má jen ${withCount(t.size, "hráče", "hráče", "hráčů")}`)
+              .map((team) =>
+                t("{team} má jen {who}", {
+                  team: t(team.name),
+                  who: withCount(team.size, t("hráče"), t("hráče"), t("hráčů")),
+                }),
+              )
               .join(", ")}
             .
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <section>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>
-            <Users size={20} className={styles.sectionTitleIcon} /> Týmy
-          </h2>
-          {hasTeams && isAdmin && !confirmed ? (
-            <p className={styles.sectionHint}>Klepni na dva hráče z různých týmů a prohoď je.</p>
-          ) : null}
-        </div>
+      {rounds.length === 0 ? (
+        <EmptyState title={t("Zatím žádné týmy")}>
+          {isAdmin ? t("Klepni výš na losování.") : t("Jakmile bude hodnocení hotové, týmy vylosuje admin.")}
+        </EmptyState>
+      ) : (
+        rounds.map((round) => (
+          <section
+            key={round.id}
+            className={styles.roundSection}
+            data-current={round.live}
+          >
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>
+                {round.map ? (
+                  <MapThumb map={round.map} size="sm" />
+                ) : (
+                  <Users size={20} className={styles.sectionTitleIcon} />
+                )}
+                {t("Kolo {n}", { n: round.roundNo })}
+                <span className={styles.roundMeta}>
+                  {round.formatLabel}
+                  {round.map ? ` · ${round.map}` : ""}
+                </span>
+              </h2>
+              {round.played ? (
+                <span className={styles.roundBadge}>{t("odehráno")}</span>
+              ) : round.live && isAdmin && !confirmed ? (
+                <p className={styles.sectionHint}>{t("Klepni na dva hráče z různých týmů a prohoď je.")}</p>
+              ) : null}
+            </div>
 
-        {!hasTeams ? (
-          <EmptyState title="Zatím žádné týmy">
-            {isAdmin
-              ? "Klepni výš na losování."
-              : "Jakmile bude hodnocení hotové, týmy vylosuje admin."}
-          </EmptyState>
-        ) : isAdmin ? (
-          <SwapTool teams={teams} disabled={confirmed || submitting} />
-        ) : (
-          <div className={styles.teamGrid}>
-            {teams.map((team) => (
-              <div key={team.id} className={styles.teamCard}>
-                <div className={styles.teamCardHead}>
-                  <h3 className={styles.teamName}>{team.name}</h3>
-                  <span className={cn("tabular", styles.teamMean)}>
-                    ⌀ {formatDecimal(team.meanScore, 1)}
-                  </span>
-                </div>
-                <ul className={styles.memberList}>
-                  {team.members.map((member) => (
-                    <li key={member.id} className={styles.memberRow}>
-                      <PlayerChip
-                        name={member.name}
-                        avatarUrl={member.avatarUrl}
-                        size="sm"
-                      />
-                      {member.score === null ? null : <ScoreBadge score={member.score} />}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+            {round.teams.length === 0 ? (
+              <p className={styles.roundEmpty}>{t("Týmy se vylosují, až bude kolo na řadě.")}</p>
+            ) : round.live && isAdmin ? (
+              <SwapTool teams={round.teams} disabled={confirmed || submitting} />
+            ) : (
+              <TeamGrid teams={round.teams} />
+            )}
+          </section>
+        ))
+      )}
 
       <Card>
         <CardHeader>
           <CardTitle>Skill score</CardTitle>
           <CardDescription>
-            Průměr hodnocení od ostatních hráčů na stupnici 1–5. Dokud tě nikdo
-            neohodnotí, startuješ na neutrální 3.
+            {t("Průměr hodnocení od ostatních hráčů na stupnici 1–5. Dokud tě nikdo neohodnotí, startuješ na neutrální 3.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {skills.length === 0 ? (
-            <EmptyState title="Zatím tu nikdo není" />
+            <EmptyState title={t("Zatím tu nikdo není")} />
           ) : (
             <div className={styles.tableScroll}>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Hráč</TableHead>
+                    <TableHead>{t("Hráč")}</TableHead>
                     <TableHead className={styles.right}>Skill score</TableHead>
-                    <TableHead className={styles.right}>Úroveň</TableHead>
-                    <TableHead className={styles.right}>Od ostatních</TableHead>
-                    <TableHead className={styles.right}>Hlasů</TableHead>
+                    <TableHead className={styles.right}>{t("Úroveň")}</TableHead>
+                    <TableHead className={styles.right}>{t("Od ostatních")}</TableHead>
+                    <TableHead className={styles.right}>{t("Hlasů")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -621,7 +674,7 @@ export default function TournamentTeams({ loaderData, actionData }: Route.Compon
                           name={row.name}
                           avatarUrl={row.avatarUrl}
                           size="sm"
-                          sub={row.provisional ? "zatím bez údajů" : undefined}
+                          sub={row.provisional ? t("zatím bez údajů") : undefined}
                         />
                       </TableCell>
                       <TableCell className={cn("tabular", styles.right, styles.scoreCell)}>

@@ -15,10 +15,12 @@ import {
   ensureFreshTeamDraft,
   loadFinals,
   loadRoster,
+  redirectToActiveStep,
   requireTournament,
   scoringFor,
 } from "~/lib/boards.server";
 import { playerName } from "~/lib/format";
+import { useT } from "~/lib/i18n";
 import { requireOnboardedUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 import { cn } from "~/lib/utils";
@@ -37,6 +39,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireOnboardedUser(request);
   const tournament = await requireTournament(params.tournamentId);
+  redirectToActiveStep(tournament);
 
   const round = await getStore().getRound(params.roundId);
   if (!round || round.tournamentId !== tournament.id || round.stage !== "finals") {
@@ -65,6 +68,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function TournamentRoundResults({ loaderData }: Route.ComponentProps) {
   const { tournamentId, round, scoring, table } = loaderData;
+  const t = useT();
 
   const playedRows = [...round.rows]
     .filter((r) => r.placement !== null)
@@ -75,15 +79,15 @@ export default function TournamentRoundResults({ loaderData }: Route.ComponentPr
   return (
     <div className={styles.page}>
       <Link to={`/t/${tournamentId}/finals`} className={styles.backLink}>
-        ← Zpět na finále
+        {t("← Zpět na finále")}
       </Link>
 
       <Card>
         <CardHeader>
           <CardTitle className={styles.title}>
-            Kolo {round.roundNo} · {round.formatLabel}
+            {t("Kolo {n}", { n: round.roundNo })} · {round.formatLabel}
           </CardTitle>
-          <CardDescription>{round.map ?? "Mapa se ještě hlasuje."}</CardDescription>
+          <CardDescription>{round.map ?? t("Mapa se ještě hlasuje.")}</CardDescription>
         </CardHeader>
         <CardContent className={styles.roundContent}>
           {round.map ? <MapThumb map={round.map} size="xl" className={styles.mapHero} /> : null}
@@ -96,21 +100,21 @@ export default function TournamentRoundResults({ loaderData }: Route.ComponentPr
                   <span className={styles.resultInfo}>
                     {row.title ? (
                       <>
-                        <span className={cn(styles.truncate, styles.resultTitle)}>{row.title}</span>
+                        <span className={cn(styles.truncate, styles.resultTitle)}>{t(row.title)}</span>
                         <span className={cn(styles.truncate, styles.resultNames)}>{row.names}</span>
                       </>
                     ) : (
                       <PlayerChip name={row.names} avatarUrl={row.avatarUrl} size="sm" />
                     )}
                   </span>
-                  <span className={cn("tabular", styles.resultKills)}>{row.kills} zabití</span>
+                  <span className={cn("tabular", styles.resultKills)}>{t("{n} zabití", { n: row.kills })}</span>
                 </li>
               ))}
             </ol>
           ) : hasLineup ? (
             <>
               <p className={styles.lineupHint}>
-                Sestava pro tohle kolo — ještě bez výsledků.
+                {t("Sestava pro tohle kolo — ještě bez výsledků.")}
               </p>
               <ol className={styles.resultsList}>
                 {round.rows.map((row) => (
@@ -118,7 +122,7 @@ export default function TournamentRoundResults({ loaderData }: Route.ComponentPr
                     <span className={styles.resultInfo}>
                       {row.title ? (
                         <>
-                          <span className={cn(styles.truncate, styles.resultTitle)}>{row.title}</span>
+                          <span className={cn(styles.truncate, styles.resultTitle)}>{t(row.title)}</span>
                           <span className={cn(styles.truncate, styles.resultNames)}>{row.names}</span>
                         </>
                       ) : (
@@ -130,10 +134,10 @@ export default function TournamentRoundResults({ loaderData }: Route.ComponentPr
               </ol>
             </>
           ) : (
-            <EmptyState title="Zatím žádné výsledky">
+            <EmptyState title={t("Zatím žádné výsledky")}>
               {round.pending
-                ? `Mapa${round.requiredTeamSize === null ? " a pohled" : ""} se ještě hlasuje.`
-                : "Výsledky se objeví, jak je admin zapíše."}
+                ? t("Mapa a pohled se ještě hlasují.")
+                : t("Výsledky se objeví, jak je admin zapíše.")}
             </EmptyState>
           )}
         </CardContent>
@@ -141,24 +145,26 @@ export default function TournamentRoundResults({ loaderData }: Route.ComponentPr
 
       <Card>
         <CardHeader>
-          <CardTitle>Celkový žebříček</CardTitle>
+          <CardTitle>{t("Celkový žebříček")}</CardTitle>
           <CardDescription>
-            Body za umístění ({scoring.placement.join(" · ")}) plus {scoring.killPoints} za
-            zabití — přes celý turnaj.
+            {t("Body za umístění ({curve}) plus {kill} za zabití — přes celý turnaj.", {
+              curve: scoring.placement.join(" · "),
+              kill: scoring.killPoints,
+            })}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {table.length === 0 ? (
-            <EmptyState title="Zatím žádné výsledky" />
+            <EmptyState title={t("Zatím žádné výsledky")} />
           ) : (
             <div className={styles.tableScroll}>
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className={styles.colIndex}>#</TableHead>
-                    <TableHead>Hráč</TableHead>
-                    <TableHead className={styles.right}>Body</TableHead>
-                    <TableHead className={styles.right}>Zabití</TableHead>
+                    <TableHead>{t("Hráč")}</TableHead>
+                    <TableHead className={styles.right}>{t("Body")}</TableHead>
+                    <TableHead className={styles.right}>{t("Zabití")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

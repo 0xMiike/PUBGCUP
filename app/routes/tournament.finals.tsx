@@ -2,7 +2,6 @@ import { Save } from "lucide-react";
 import { Form, Link, data } from "react-router";
 
 import { ChampionPodium, EmptyState, PlayerChip, RankCell } from "~/components/app-ui";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -22,14 +21,17 @@ import {
   ensureTournamentClosed,
   loadFinals,
   loadRoster,
+  redirectToActiveStep,
   requireTournament,
   scoringFor,
 } from "~/lib/boards.server";
 import { playerName, withCount } from "~/lib/format";
+import { useT } from "~/lib/i18n";
 import { requireAdmin, requireOnboardedUser } from "~/lib/session.server";
 import { teamSizeLabel } from "~/lib/skill";
 import { getStore } from "~/lib/store/index.server";
 import { cn } from "~/lib/utils";
+import { useActionToast } from "~/lib/use-action-toast";
 import styles from "./tournament.finals.module.scss";
 
 import type { Route } from "./+types/tournament.finals";
@@ -37,6 +39,7 @@ import type { Route } from "./+types/tournament.finals";
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireOnboardedUser(request);
   let tournament = await requireTournament(params.tournamentId);
+  redirectToActiveStep(tournament);
   const roster = await loadRoster(tournament);
   // The finals are a fixed 5-round schedule — nobody has to assemble it,
   // it just exists the moment anyone looks at this page. Below 11 players the
@@ -133,8 +136,8 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function TournamentFinals({ loaderData, actionData }: Route.ComponentProps) {
   const { isAdmin, phase, scoring, rounds, table } = loaderData;
-  const error = actionData && "error" in actionData ? actionData.error : null;
-  const notice = actionData && "notice" in actionData ? actionData.notice : null;
+  useActionToast(actionData);
+  const t = useT();
 
   const podiumPlaces =
     phase === "complete"
@@ -143,23 +146,13 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
 
   return (
     <div className={styles.stack}>
-      {error ? (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ) : null}
-      {notice ? (
-        <Alert>
-          <AlertDescription>{notice}</AlertDescription>
-        </Alert>
-      ) : null}
 
       {podiumPlaces.length > 0 ? (
         <Card className={styles.championCard}>
           <CardHeader>
-            <CardTitle>Turnaj skončil</CardTitle>
+            <CardTitle>{t("Turnaj skončil")}</CardTitle>
             <CardDescription>
-              Konečné pořadí přes všech {withCount(5, "kolo", "kola", "kol")}.
+              {t("Konečné pořadí přes všech {what}.", { what: withCount(5, t("kolo"), t("kola"), t("kol")) })}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -170,19 +163,20 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
 
       <Card>
         <CardHeader>
-          <CardTitle>Tabulka</CardTitle>
+          <CardTitle>{t("Tabulka")}</CardTitle>
           <CardDescription>
-            Body za umístění {scoring.placement.join(" · ")} plus {scoring.killPoints} za
-            každé zabití, sečteno za každého hráče přes všech 5 kol — tým rozdělení body
-            dostane každý jeho člen stejně.
+            {t(
+              "Body za umístění {curve} plus {kill} za každé zabití, sečteno za každého hráče přes všech 5 kol — tým rozdělení body dostane každý jeho člen stejně.",
+              { curve: scoring.placement.join(" · "), kill: scoring.killPoints },
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {table.length === 0 ? (
-            <EmptyState title="Zatím žádné finálové výsledky">
+            <EmptyState title={t("Zatím žádné finálové výsledky")}>
               {isAdmin
-                ? "Zapiš výsledky u kol níže, jak se odehrají."
-                : "Výsledky se objeví, jak je admin zapíše."}
+                ? t("Zapiš výsledky u kol níže, jak se odehrají.")
+                : t("Výsledky se objeví, jak je admin zapíše.")}
             </EmptyState>
           ) : (
             <div className={styles.tableScroll}>
@@ -190,12 +184,12 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                 <TableHeader>
                   <TableRow>
                     <TableHead className={styles.colIndex}>#</TableHead>
-                    <TableHead>Hráč</TableHead>
-                    <TableHead className={styles.right}>Body</TableHead>
-                    <TableHead className={styles.right}>Za umístění</TableHead>
-                    <TableHead className={styles.right}>Zabití</TableHead>
-                    <TableHead className={styles.right}>Kol</TableHead>
-                    <TableHead className={styles.right}>Nejlepší</TableHead>
+                    <TableHead>{t("Hráč")}</TableHead>
+                    <TableHead className={styles.right}>{t("Body")}</TableHead>
+                    <TableHead className={styles.right}>{t("Za umístění")}</TableHead>
+                    <TableHead className={styles.right}>{t("Zabití")}</TableHead>
+                    <TableHead className={styles.right}>{t("Kol")}</TableHead>
+                    <TableHead className={styles.right}>{t("Nejlepší")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -234,7 +228,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
           <CardHeader>
             <CardTitle className={styles.roundTitle}>
               <span>
-                Kolo {round.roundNo}
+                {t("Kolo {n}", { n: round.roundNo })}
                 <span className={styles.roundMap}>{round.formatLabel}</span>
                 {round.map ? <span className={styles.roundMap}>{round.map}</span> : null}
               </span>
@@ -242,31 +236,36 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
             <CardDescription>
               {round.pending ? (
                 <>
-                  Mapa{round.requiredTeamSize === null ? " a pohled" : ""} se ještě
-                  hlasuje —{" "}
+                  {t("Mapa a pohled se ještě hlasují —")}{" "}
                   <Link to={`../rounds/${round.id}/vote`} className={styles.link}>
-                    jít hlasovat
+                    {t("jít hlasovat")}
                   </Link>
                   .
                 </>
               ) : (
-                `Zapsáno ${round.rows.filter((r) => r.placement !== null).length} z ${round.rows.length}.`
+                t("Zapsáno {done} z {total}.", {
+                  done: round.rows.filter((r) => r.placement !== null).length,
+                  total: round.rows.length,
+                })
               )}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {round.needsDraft ? (
               <EmptyState
-                title={`Potřebuješ týmy po ${round.requiredTeamSize} (${teamSizeLabel(round.requiredTeamSize!).toLowerCase()})`}
+                title={t("Potřebuješ týmy po {n} ({size})", {
+                  n: round.requiredTeamSize ?? "",
+                  size: teamSizeLabel(round.requiredTeamSize!).toLowerCase(),
+                })}
               >
-                Aktuálně vylosované týmy nesedí na formát tohoto kola. Jdi do{" "}
+                {t("Aktuálně vylosované týmy nesedí na formát tohoto kola. Jdi do")}{" "}
                 <Link to="../teams" className={styles.link}>
-                  Týmů
+                  {t("Týmů")}
                 </Link>{" "}
-                a vylosuj znovu v odpovídající velikosti.
+                {t("a vylosuj znovu v odpovídající velikosti.")}
               </EmptyState>
             ) : round.rows.length === 0 ? (
-              <EmptyState title="Nikdo na soupisce" />
+              <EmptyState title={t("Nikdo na soupisce")} />
             ) : isAdmin ? (
               <Form method="post" className={styles.resultsForm}>
                 <input type="hidden" name="intent" value="save-results" />
@@ -283,9 +282,9 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                         {row.title ? (
                           <>
                             <span className={cn(styles.truncate, styles.teamName)}>
-                              {row.title}
+                              {t(row.title)}
                             </span>
-                            <span className={cn(styles.truncate, styles.teamMembers)}>
+                            <span className={styles.teamMembers}>
                               {row.names}
                             </span>
                           </>
@@ -295,7 +294,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                       </span>
                       <span className={styles.fieldGroup}>
                         <Label htmlFor={`placement_${round.id}_${row.key}`} className={styles.fieldLabel}>
-                          Poz.
+                          {t("Poz.")}
                         </Label>
                         <Input
                           id={`placement_${round.id}_${row.key}`}
@@ -309,7 +308,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                       </span>
                       <span className={styles.fieldGroup}>
                         <Label htmlFor={`kills_${round.id}_${row.key}`} className={styles.fieldLabel}>
-                          Zabití
+                          {t("Zabití")}
                         </Label>
                         <Input
                           id={`kills_${round.id}_${row.key}`}
@@ -325,7 +324,7 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                   ))}
                 </div>
                 <Button type="submit">
-                  <Save /> Uložit kolo {round.roundNo}
+                  <Save /> {t("Uložit kolo {n}", { n: round.roundNo })}
                 </Button>
               </Form>
             ) : (
@@ -335,15 +334,15 @@ export default function TournamentFinals({ loaderData, actionData }: Route.Compo
                     <span className={styles.readOnlyInfo}>
                       {row.title ? (
                         <>
-                          <span className={cn(styles.truncate, styles.teamName)}>{row.title}</span>
-                          <span className={cn(styles.truncate, styles.teamMembers)}>{row.names}</span>
+                          <span className={cn(styles.truncate, styles.teamName)}>{t(row.title)}</span>
+                          <span className={styles.teamMembers}>{row.names}</span>
                         </>
                       ) : (
                         <PlayerChip name={row.names} avatarUrl={row.avatarUrl} size="sm" />
                       )}
                     </span>
                     <span className={cn("tabular", styles.readOnlyMeta)}>
-                      {row.placement !== null ? `#${row.placement} · ${row.kills} zabití` : "—"}
+                      {row.placement !== null ? `#${row.placement} · ${t("{n} zabití", { n: row.kills })}` : "—"}
                     </span>
                   </li>
                 ))}

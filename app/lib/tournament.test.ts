@@ -5,7 +5,6 @@ import {
   DEFAULT_SOLO_PLACEMENT,
   nextTeamRound,
   nextTeamSize,
-  performanceScores,
   placementPoints,
   standings,
   suggestedTeamSize,
@@ -108,41 +107,4 @@ test("consecutive rounds of the same team size still get distinct round numbers"
   const round4 = nextTeamRound(new Set([1, 2, 3]), 12);
   assert.equal(round3?.teamSize, round4?.teamSize);
   assert.notEqual(round3?.roundNo, round4?.roundNo);
-});
-
-// -------------------------------------------------- performance-adjusted draft score
-
-test("a player who hasn't played anything yet keeps their plain skill score", () => {
-  const scores = performanceScores([
-    { userId: "a", skillScore: 4, points: 20, roundsPlayed: 2 },
-    { userId: "b", skillScore: 2.5, points: 0, roundsPlayed: 0 },
-  ]);
-  assert.equal(scores.get("b"), 2.5);
-});
-
-test("strong early performance pulls a player's draft score up over their pre-tournament rating", () => {
-  const scores = performanceScores([
-    // b was rated weaker than a, but has crushed every round played so far.
-    { userId: "a", skillScore: 4, points: 5, roundsPlayed: 2 },
-    { userId: "b", skillScore: 2, points: 20, roundsPlayed: 2 },
-  ]);
-  assert.ok(scores.get("b")! > scores.get("a")!, "b's hot form should outrank a's rating");
-  assert.ok(scores.get("b")! > 2, "b's score should have moved up from their flat rating");
-});
-
-test("a single round barely moves the score — the skill prior still dominates", () => {
-  const scores = performanceScores([
-    { userId: "a", skillScore: 3, points: 10, roundsPlayed: 1 },
-    { userId: "b", skillScore: 3, points: 0, roundsPlayed: 1 },
-  ]);
-  assert.ok(Math.abs(scores.get("a")! - 3) < 1, "one round shouldn't swing the score much");
-});
-
-test("an even field with no spread in results doesn't produce a NaN score", () => {
-  const scores = performanceScores([
-    { userId: "a", skillScore: 3, points: 10, roundsPlayed: 2 },
-    { userId: "b", skillScore: 3, points: 10, roundsPlayed: 2 },
-  ]);
-  assert.equal(scores.get("a"), 3);
-  assert.equal(scores.get("b"), 3);
 });

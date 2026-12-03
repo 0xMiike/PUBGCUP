@@ -45,25 +45,25 @@ export function perspectiveLabel(perspective: Perspective): string {
 
 /**
  * The finals are a fixed 5-round schedule, not an admin adding rounds freely:
- * trio, then duo, each played once FPP and once TPP, ending with an all-play
- * solo decider. Team size and perspective are baked into every round except
- * the decider, which the lobby votes on like its map.
+ * two trio rounds, two duo rounds, then an all-play solo decider. Team size is
+ * baked in; the perspective (FPP/TPP) is voted by the lobby in every round,
+ * together with the map.
  */
 export const FINALS_SCHEDULE: ReadonlyArray<{
   roundNo: number;
   teamSize: number | null;
   perspective: Perspective | null;
 }> = [
-  { roundNo: 1, teamSize: 3, perspective: "fpp" },
-  { roundNo: 2, teamSize: 3, perspective: "tpp" },
-  { roundNo: 3, teamSize: 2, perspective: "fpp" },
-  { roundNo: 4, teamSize: 2, perspective: "tpp" },
+  { roundNo: 1, teamSize: 3, perspective: null },
+  { roundNo: 2, teamSize: 3, perspective: null },
+  { roundNo: 3, teamSize: 2, perspective: null },
+  { roundNo: 4, teamSize: 2, perspective: null },
   { roundNo: 5, teamSize: null, perspective: null },
 ];
 
 export function finalsRoundLabel(teamSize: number | null, perspective: Perspective | null): string {
-  if (teamSize === null) return "Sólo";
-  const size = teamSize === 3 ? "Trio" : teamSize === 2 ? "Duo" : `Po ${teamSize}`;
+  const size =
+    teamSize === null ? "Sólo" : teamSize === 3 ? "Trio" : teamSize === 2 ? "Duo" : `Po ${teamSize}`;
   return perspective ? `${size} · ${perspectiveLabel(perspective)}` : size;
 }
 
@@ -104,59 +104,6 @@ export function nextTeamSize(
   playerCount: number,
 ): number | null {
   return nextTeamRound(playedRoundNos, playerCount)?.teamSize ?? null;
-}
-
-/**
- * A player's skill score counts as a prior worth this many "virtual" rounds
- * when blending in real performance — enough that one unlucky map doesn't
- * swing their draft score, but by the third or fourth round actual form
- * dominates the pre-tournament rating.
- */
-const PERFORMANCE_PRIOR_WEIGHT = 2;
-
-export type PerformanceEntry = {
-  userId: string;
-  /** pre-tournament skill score — the prior before anyone has played anything. */
-  skillScore: number;
-  /** total points earned across every already-played round (solo and/or finals). */
-  points: number;
-  roundsPlayed: number;
-};
-
-/**
- * Blend each player's pre-tournament skill score with how they've actually
- * performed on every map played so far, so the next round's draft reflects
- * real form instead of only a rating nobody has had a chance to prove or
- * disprove yet. Each player's average points-per-round is scaled against the
- * field that actually played — relative to whoever's played, not a fixed
- * scoring-curve max — so it stays meaningful under any placement/kill-point
- * configuration.
- *
- * A player with no rounds played yet keeps their plain skill score: there is
- * no performance to blend in, and nothing here should treat "hasn't played"
- * as "scored zero points".
- */
-export function performanceScores(entries: readonly PerformanceEntry[]): Map<string, number> {
-  const averages = entries
-    .filter((e) => e.roundsPlayed > 0)
-    .map((e) => e.points / e.roundsPlayed);
-  const min = averages.length > 0 ? Math.min(...averages) : 0;
-  const max = averages.length > 0 ? Math.max(...averages) : 0;
-
-  const scoreOf = new Map<string, number>();
-  for (const entry of entries) {
-    if (entry.roundsPlayed === 0) {
-      scoreOf.set(entry.userId, entry.skillScore);
-      continue;
-    }
-    const avg = entry.points / entry.roundsPlayed;
-    const normalized = max > min ? 1 + (4 * (avg - min)) / (max - min) : 3;
-    const blended =
-      (entry.skillScore * PERFORMANCE_PRIOR_WEIGHT + normalized * entry.roundsPlayed) /
-      (PERFORMANCE_PRIOR_WEIGHT + entry.roundsPlayed);
-    scoreOf.set(entry.userId, Math.round(blended * 10) / 10);
-  }
-  return scoreOf;
 }
 
 /**

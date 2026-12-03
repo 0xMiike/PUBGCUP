@@ -1,6 +1,6 @@
 import { Trophy } from "lucide-react";
 
-import { EmptyState, PlayerChip, RankCell } from "~/components/app-ui";
+import { ChampionPodium, EmptyState, PlayerChip, RankCell } from "~/components/app-ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import {
   Table,
@@ -10,8 +10,16 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { loadFinals, loadRoster, requireTournament, scoringFor } from "~/lib/boards.server";
+import {
+  ensureTournamentClosed,
+  loadFinals,
+  loadRoster,
+  redirectToActiveStep,
+  requireTournament,
+  scoringFor,
+} from "~/lib/boards.server";
 import { playerName } from "~/lib/format";
+import { useT } from "~/lib/i18n";
 import { requireOnboardedUser } from "~/lib/session.server";
 import { cn } from "~/lib/utils";
 import styles from "./tournament.scoreboard.module.scss";
@@ -24,10 +32,14 @@ export function meta() {
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   await requireOnboardedUser(request);
-  const tournament = await requireTournament(params.tournamentId);
+  let tournament = await requireTournament(params.tournamentId);
+  redirectToActiveStep(tournament);
   const [roster, finals] = await Promise.all([loadRoster(tournament), loadFinals(tournament)]);
+  // Landing here right after the last result is saved still shows the podium.
+  tournament = await ensureTournamentClosed(tournament, finals);
 
   return {
+    complete: tournament.phase === "complete",
     finalsScoring: scoringFor(tournament, "finals"),
     finals: finals.table.map((row, index) => ({
       ...row,
@@ -39,21 +51,40 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 export default function TournamentScoreboard({ loaderData }: Route.ComponentProps) {
-  const { finals, finalsScoring } = loaderData;
+  const { complete, finals, finalsScoring } = loaderData;
+  const t = useT();
 
   const leader = finals.length > 0 ? finals[0] : null;
+  const podiumPlaces = complete
+    ? finals.slice(0, 3).map((row) => ({
+        rank: row.rank as 1 | 2 | 3,
+        name: row.player,
+        avatarUrl: row.avatarUrl,
+        points: row.points,
+      }))
+    : [];
 
   return (
     <div className={styles.stack}>
-      {leader ? (
+      {podiumPlaces.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("Turnaj dokončen")}</CardTitle>
+            <CardDescription>{t("Konečné pořadí po odehrání všech kol.")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChampionPodium places={podiumPlaces} />
+          </CardContent>
+        </Card>
+      ) : leader ? (
         <Card className={styles.leadCard}>
           <CardHeader>
             <CardTitle className={styles.leadTitle}>
-              <Trophy size={20} className={styles.trophyIcon} /> {leader.player} vede
+              <Trophy size={20} className={styles.trophyIcon} /> {t("{name} vede", { name: leader.player })}
             </CardTitle>
             <CardDescription>
-              <span className="tabular">{leader.points}</span> bodů ·{" "}
-              <span className="tabular">{leader.kills}</span> zabití
+              <span className="tabular">{leader.points}</span> {t("bodů")} ·{" "}
+              <span className="tabular">{leader.kills}</span> {t("zabití")}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -61,16 +92,18 @@ export default function TournamentScoreboard({ loaderData }: Route.ComponentProp
 
       <Card>
         <CardHeader>
-          <CardTitle>Žebříček</CardTitle>
+          <CardTitle>{complete ? t("Konečná tabulka") : t("Žebříček")}</CardTitle>
           <CardDescription>
-            Body za umístění ({finalsScoring.placement.join(" · ")}) plus{" "}
-            {finalsScoring.killPoints} za zabití — tým rozdělí body každému členovi stejně.
+            {t("Body za umístění ({curve}) plus {kill} za zabití — tým rozdělí body každému členovi stejně.", {
+              curve: finalsScoring.placement.join(" · "),
+              kill: finalsScoring.killPoints,
+            })}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {finals.length === 0 ? (
-            <EmptyState title="Zatím žádné výsledky">
-              Jak admin zapíše první kolo, objeví se tu žebříček.
+            <EmptyState title={t("Zatím žádné výsledky")}>
+              {t("Jak admin zapíše první kolo, objeví se tu žebříček.")}
             </EmptyState>
           ) : (
             <div className={styles.tableScroll}>
@@ -78,11 +111,11 @@ export default function TournamentScoreboard({ loaderData }: Route.ComponentProp
                 <TableHeader>
                   <TableRow>
                     <TableHead className={styles.colIndex}>#</TableHead>
-                    <TableHead>Hráč</TableHead>
-                    <TableHead className={styles.right}>Body</TableHead>
-                    <TableHead className={styles.right}>Zabití</TableHead>
-                    <TableHead className={styles.right}>Kol</TableHead>
-                    <TableHead className={styles.right}>Nejlepší</TableHead>
+                    <TableHead>{t("Hráč")}</TableHead>
+                    <TableHead className={styles.right}>{t("Body")}</TableHead>
+                    <TableHead className={styles.right}>{t("Zabití")}</TableHead>
+                    <TableHead className={styles.right}>{t("Kol")}</TableHead>
+                    <TableHead className={styles.right}>{t("Nejlepší")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

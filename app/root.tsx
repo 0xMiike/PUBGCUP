@@ -8,9 +8,11 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteLoaderData,
 } from "react-router";
 
 import { PlayerAvatar } from "~/components/app-ui";
+import { LangToggle } from "~/components/lang-toggle";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
@@ -22,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Toaster } from "~/components/ui/sonner";
+import { langFromCookieHeader, useT, type Lang } from "~/lib/i18n";
 import { getUser } from "~/lib/session.server";
 import { getStore } from "~/lib/store/index.server";
 
@@ -55,13 +58,17 @@ export async function loader({ request }: Route.LoaderArgs) {
       : null,
     // Surfaced in the UI so seeded demo data is never mistaken for the real thing.
     usingDemoStore: getStore().kind === "memory",
+    // Header toggle: Czech or Brno hantec (see ~/lib/i18n).
+    lang: langFromCookieHeader(request.headers.get("Cookie")),
   };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const root = useRouteLoaderData("root") as { lang?: Lang } | undefined;
   return (
     // Dark-only on purpose: this app lives on a projector and on phones in a dim room.
-    <html lang="cs" className="dark">
+    // Hantec is still Czech, as far as browsers and screen readers care.
+    <html lang="cs" data-lang={root?.lang ?? "cs"} className="dark">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -87,6 +94,7 @@ function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
 
 export default function App({ loaderData }: Route.ComponentProps) {
   const { user, usingDemoStore } = loaderData;
+  const t = useT();
   // During onboarding the nav would only be a way to escape the form.
   const showNav = user?.onboarded ?? false;
 
@@ -100,12 +108,13 @@ export default function App({ loaderData }: Route.ComponentProps) {
           </Link>
 
           <nav className={styles.nav}>
-            {showNav ? <NavItem to="/">Turnaje</NavItem> : null}
-            <NavItem to="/how-it-works">Jak to funguje</NavItem>
+            {showNav ? <NavItem to="/">{t("Turnaje")}</NavItem> : null}
+            <NavItem to="/how-it-works">{t("Jak to funguje")}</NavItem>
             {showNav && user?.isAdmin ? <NavItem to="/admin">Admin</NavItem> : null}
           </nav>
 
           <div className={styles.headerRight}>
+            <LangToggle />
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -123,19 +132,19 @@ export default function App({ loaderData }: Route.ComponentProps) {
                   {showNav ? (
                     <>
                       <DropdownMenuItem asChild className={styles.mobileOnly}>
-                        <Link to="/">Turnaje</Link>
+                        <Link to="/">{t("Turnaje")}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild className={styles.mobileOnly}>
-                        <Link to="/how-it-works">Jak to funguje</Link>
+                        <Link to="/how-it-works">{t("Jak to funguje")}</Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link to="/profile">
-                          <UserIcon /> Profil
+                          <UserIcon /> {t("Profil")}
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link to="/auth/pair">
-                          <QrCode /> Přihlásit na jiném zařízení
+                          <QrCode /> {t("Přihlásit na jiném zařízení")}
                         </Link>
                       </DropdownMenuItem>
                       {user.isAdmin ? (
@@ -150,14 +159,14 @@ export default function App({ loaderData }: Route.ComponentProps) {
                   ) : null}
                   <DropdownMenuItem asChild>
                     <Link to="/logout">
-                      <LogOut /> Odhlásit se
+                      <LogOut /> {t("Odhlásit se")}
                     </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
               <Button asChild size="lg">
-                <Link to="/login">Přihlásit se</Link>
+                <Link to="/login">{t("Přihlásit se")}</Link>
               </Button>
             )}
           </div>
@@ -179,9 +188,10 @@ export default function App({ loaderData }: Route.ComponentProps) {
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>Lobby → hodnocení → vyrovnané týmy → finále.</footer>
+      <footer className={styles.footer}>{t("Lobby → hodnocení → vyrovnané týmy → finále.")}</footer>
 
-      <Toaster />
+      {/* Fixed at the top centre, over the page — never shifts the layout. */}
+      <Toaster position="top-center" />
     </div>
   );
 }
