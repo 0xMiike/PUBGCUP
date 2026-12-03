@@ -81,6 +81,34 @@
   display: inline;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.mintedCode {
+  margin-bottom: 1rem;
+}
+
+.mintedCodeBody {
+  text-align: center;
+}
+
+.mintedCodeValue {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+}
+
+.mintedCodeMeta {
+  overflow-wrap: break-word;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
 .dangerCard {
   border-color: color-mix(in oklch, var(--destructive), transparent 50%);
 }

@@ -1,7 +1,8 @@
-import { DatabaseZap, Plus, Shield, ShieldOff, Trash2 } from "lucide-react";
+import { DatabaseZap, KeyRound, Plus, Shield, ShieldOff, Trash2 } from "lucide-react";
 import { Form, Link, data } from "react-router";
 
 import { PageTitle, PhasePill, PlayerChip } from "~/components/app-ui";
+import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -21,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { appOrigin } from "~/lib/env.server";
 import { playerName } from "~/lib/format";
 import { PHASE_LABELS } from "~/lib/phases";
 import { requireAdmin } from "~/lib/session.server";
@@ -29,6 +31,7 @@ import { teamSizeLabel } from "~/lib/skill";
 import { PHASES, type Phase } from "~/lib/store/types";
 import { cn } from "~/lib/utils";
 import { useActionToast } from "~/lib/use-action-toast";
+import { PAIRING_TTL_MS } from "./auth.pair";
 import styles from "./admin.module.scss";
 
 import type { Route } from "./+types/admin";
@@ -116,6 +119,25 @@ export async function action({ request }: Route.ActionArgs) {
     return { notice: "Databáze smazána — zůstal jen tvůj admin účet." };
   }
 
+  if (intent === "mint-pairing") {
+    const userId = String(form.get("userId") ?? "");
+    const target = await store.getUser(userId);
+    if (!target) return data({ error: "Takový hráč neexistuje." }, { status: 404 });
+
+    // Same mechanism as the self-service "přihlásit na jiném zařízení" flow —
+    // an admin can mint it on a player's behalf when they're locked out.
+    const pairing = await store.createPairing(userId, PAIRING_TTL_MS);
+    return {
+      notice: `Kód pro ${target.displayName} vygenerován.`,
+      mintedCode: {
+        displayName: target.displayName,
+        code: pairing.code,
+        claimUrl: `${appOrigin(request)}/auth/claim?code=${pairing.code}`,
+        expiresAt: pairing.expiresAt,
+      },
+    };
+  }
+
   if (intent === "toggle-admin") {
     const userId = String(form.get("userId") ?? "");
     if (userId === admin.id) {
@@ -138,6 +160,7 @@ export async function action({ request }: Route.ActionArgs) {
 export default function Admin({ loaderData, actionData }: Route.ComponentProps) {
   const { tournaments, users, adminId } = loaderData;
   useActionToast(actionData);
+  const mintedCode = actionData && "mintedCode" in actionData ? actionData.mintedCode : undefined;
 
   return (
     <>
@@ -244,15 +267,34 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
             <CardTitle>Hráči</CardTitle>
             <CardDescription>
               Všichni, kdo se kdy přihlásili. První účet, který se přihlásil, se
-              stal prvním adminem.
+              stal prvním adminem. Ztracený přístup řeší tlačítko „Kód“ — vygeneruje
+              jednorázový přihlašovací kód, stejný jako si hráč sám vytváří v menu.
             </CardDescription>
           </CardHeader>
           <CardContent className={styles.usersScroll}>
+            {mintedCode ? (
+              <Alert className={styles.mintedCode}>
+                <AlertDescription className={styles.mintedCodeBody}>
+                  <p>
+                    Jednorázový kód pro <strong>{mintedCode.displayName}</strong>:
+                  </p>
+                  <p className={cn("tabular", styles.mintedCodeValue)}>{mintedCode.code}</p>
+                  <p className={styles.mintedCodeMeta}>
+                    {mintedCode.claimUrl} · vyprší v{" "}
+                    {new Date(mintedCode.expiresAt).toLocaleTimeString("cs-CZ", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Hráč</TableHead>
-                  <TableHead className={styles.right}>Admin</TableHead>
+                  <TableHead className={styles.right}>Akce</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -270,25 +312,34 @@ export default function Admin({ loaderData, actionData }: Route.ComponentProps) 
                         }
                       />
                     </TableCell>
-                    <TableCell className={styles.right}>
-                      <Form method="post" className={styles.inlineForm}>
-                        <input type="hidden" name="intent" value="toggle-admin" />
-                        <input type="hidden" name="userId" value={user.id} />
-                        <Button
-                          type="submit"
-                          size="sm"
-                          variant={user.isAdmin ? "secondary" : "ghost"}
-                          disabled={user.id === adminId}
-                          title={
-                            user.id === adminId
-                              ? "Vlastní admin práva měnit nemůžeš"
-                              : undefined
-                          }
-                        >
-                          {user.isAdmin ? <Shield /> : <ShieldOff />}
-                          {user.isAdmin ? "Admin" : "Hráč"}
-                        </Button>
-                      </Form>
+                    <TableCell>
+                      <div className={styles.actions}>
+                        <Form method="post" className={styles.inlineForm}>
+                          <input type="hidden" name="intent" value="mint-pairing" />
+                          <input type="hidden" name="userId" value={user.id} />
+                          <Button type="submit" size="sm" variant="outline">
+                            <KeyRound /> Kód
+                          </Button>
+                        </Form>
+                        <Form method="post" className={styles.inlineForm}>
+                          <input type="hidden" name="intent" value="toggle-admin" />
+                          <input type="hidden" name="userId" value={user.id} />
+                          <Button
+                            type="submit"
+                            size="sm"
+                            variant={user.isAdmin ? "secondary" : "ghost"}
+                            disabled={user.id === adminId}
+                            title={
+                              user.id === adminId
+                                ? "Vlastní admin práva měnit nemůžeš"
+                                : undefined
+                            }
+                          >
+                            {user.isAdmin ? <Shield /> : <ShieldOff />}
+                            {user.isAdmin ? "Admin" : "Hráč"}
+                          </Button>
+                        </Form>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

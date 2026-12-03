@@ -16,7 +16,7 @@ import styles from "./auth.pair.module.scss";
 
 import type { Route } from "./+types/auth.pair";
 
-const PAIRING_TTL_MS = 10 * 60 * 1000;
+export const PAIRING_TTL_MS = 10 * 60 * 1000;
 
 export function meta() {
   return [{ title: "Přihlášení na jiném zařízení · PUBG LAN" }];
