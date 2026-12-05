@@ -1,4 +1,11 @@
+.git
 .react-router
+.wrangler
+.agents
 build
 node_modules
+*.tsbuildinfo
+worker-configuration.d.ts
+.dev.vars
+.env
 README.md
